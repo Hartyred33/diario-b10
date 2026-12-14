@@ -81,7 +81,7 @@ a{color:var(--ac)}
 <div class="err" id="err"></div></div>
 <div class="card res"><div class="sub" id="rl">Inserisci le percentuali</div><div class="big" id="rv">–</div><div style="font-size:20px;font-weight:600">kWh</div>
 <div class="sub" id="rt" style="margin-top:8px"></div><div class="sub" id="rg"></div>
-<button class="btn" id="cp">Copia</button><button class="btn o" id="rs">Azzera</button></div>
+<button class="btn" id="cp">Copia</button><button class="btn o" id="rs">Azzera</button><button class="btn o" id="toR" hidden>Salva come ricarica al lavoro</button></div>
 <div class="sub">Stima dalla percentuale: non è una misura dell’energia prelevata dalla rete. La potenza cambia solo il tempo, mai i kWh.</div>
 </section>
 
@@ -163,7 +163,13 @@ if(b>a){const t=Math.round(k/w*60);$("#rt").textContent="Tempo teorico: circa "+
 const e=pn($("#eff").value);if(e&&e>0&&e<=100)$("#rg").textContent="Energia dalla rete stimata: "+f2(k/(e/100))+" kWh (rendimento "+e+"%)"}}
 ["#i0","#i1","#cap","#pw","#eff"].forEach(s=>$(s).addEventListener("input",calc));
 $("#cp").onclick=async()=>{const v=$("#rv").textContent;if(v==="–")return;try{await navigator.clipboard.writeText(v);toast("Copiato: "+v)}catch(e){toast("Copia automatica non disponibile: seleziona il numero")}};
-$("#rs").onclick=()=>{["#i0","#i1","#eff"].forEach(s=>$(s).value="");calc()};
+$("#rs").onclick=()=>{["#i0","#i1","#eff"].forEach(s=>$(s).value="");calc();updTo()};
+function updTo(){$("#toR").disabled=false;$("#toR").textContent="Salva come ricarica al lavoro";const a=pn($("#i0").value),b=pn($("#i1").value),c=pn($("#cap").value);$("#toR").hidden=!(a!=null&&b!=null&&c>0&&a>=0&&b<=100&&b>a)}
+["#i0","#i1","#cap","#pw"].forEach(s=>$(s).addEventListener("input",updTo));
+$("#toR").onclick=async()=>{const i=pn($("#i0").value),f=pn($("#i1").value),c=pn($("#cap").value),w=+$("#pw").value;if(i==null||f==null||!(c>0)||!(f>i))return;
+const ks=Math.round((f-i)/100*c*100)/100;$("#toR").disabled=true;
+const ok=await save({...base(),tipo:"ricarica",tipoRicarica:"lavoro",data:dloc(),km:null,percIniziale:i,percFinale:f,capacita:c,potenza:w,kwhStimati:ks,kwhMisurati:null,prezzoKwh:0,costo:0,luogo:"",note:"Da calcolatore WB"});
+status();if(ok){$("#toR").textContent="Salvata ✓";toast("Ricarica al lavoro salvata in Archivio")}else{$("#toR").disabled=false;toast("⚠️ Salvata solo in memoria: archivio non disponibile")}};
 
 /* ---- moduli ---- */
 const fl=(id,l,a)=>`<label for="${id}">${l}</label><input id="${id}" ${a||""}>`;
