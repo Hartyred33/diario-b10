@@ -66,7 +66,6 @@ a{color:var(--ac)}
 <div class="chips" id="wxSeg"><button data-l="o">Orzinuovi</button><button data-l="c">Corzano</button><button data-l="p">📍 La mia posizione</button></div>
 <div id="wxBody"></div>
 <div class="mini" style="margin-top:8px">Dati meteo di <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> · licenza <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
-<button class="btn o" id="wDemo" style="min-height:44px;margin-top:8px">Mostra dati di esempio (solo prova)</button>
 </div>
 <h2>Ultime registrazioni</h2><div class="card" id="last"></div>
 </section>
@@ -302,8 +301,6 @@ $("#wRf").onclick=()=>{if(wl==="p"&&!pos){$("#pdlg").hidden=false;return}wf(wl,t
 $("#pNo").onclick=()=>$("#pdlg").hidden=true;
 $("#pSi").onclick=()=>{$("#pdlg").hidden=true;if(!navigator.geolocation){wmsg="La posizione non è disponibile su questo dispositivo. Puoi usare Orzinuovi e Corzano.";wr();return}
 navigator.geolocation.getCurrentPosition(p=>{pos={la:p.coords.latitude,lo:p.coords.longitude};wl="p";wmsg="";wr();wf("p",true)},er=>{wmsg=er.code===1?"Permesso di posizione negato. Puoi usare Orzinuovi e Corzano.":"Posizione non disponibile al momento. Puoi usare Orzinuovi e Corzano.";wr()},{timeout:10000,maximumAge:0})};
-$("#wDemo").onclick=()=>{const h=[],n=new Date().getHours();for(let i=0;i<12;i++)h.push({h:("0"+(n+i)%24).slice(-2)+":00",t:3+Math.sin(i/3)*2,p:[5,5,10,15,20,30,35,25,15,10,10,5][i],c:[1,1,2,3,61,61,3,2,45,45,0,0][i]});
-wd[wl]={t:Date.now(),demo:true,cur:{t:3.4,a:1.2,c:2},min:0,max:6,pp:35,hours:h,dom:{min:1.5,max:5,pp:10,c:45}};wmsg="";wr()};
 setInterval(()=>{if(!document.hidden&&(wl!=="p"||pos))wf(wl,false)},18e5);setInterval(wfr,6e4);
 
 /* ---- avvio ---- */
