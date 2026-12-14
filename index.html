@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diario B10</title>
+<meta name="theme-color" content="#0fa57a">
+<meta name="description" content="Diario personale dei consumi della Leapmotor B10 REEV">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f5f4;--card:#fff;--tx:#12201b;--mu:#62736c;--ac:#0fa57a;--ac2:#e8a317;--ln:#dce4e0;--rd:#d6453d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1513;--card:#17211e;--tx:#e8f1ed;--mu:#8ea39a;--ln:#26352f;--ac:#2ed3a0;--ac2:#f2b93b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1513;--card:#17211e;--tx:#e8f1ed;--mu:#8ea39a;--ln:#26352f;--ac:#2ed3a0;--ac2:#f2b93b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:560px;margin:0 auto;padding:14px 14px 100px}
+h1{font-size:20px;margin:0 0 10px}h2{font-size:17px;margin:16px 0 8px}
+.mini,.sub{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid,.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi b{display:block;font-size:21px}.kpi span{font-size:12px;color:var(--mu)}
+.seg{display:flex;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;color:var(--mu);padding:9px 10px;border-radius:9px;font:inherit;font-size:14px;white-space:nowrap;min-height:44px}
+.seg button.on{background:var(--ac);color:#fff;font-weight:600}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;min-height:48px}
+input:disabled{opacity:.6}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;background:var(--ac);color:#fff;min-height:50px;margin-top:12px;cursor:pointer}
+.btn.o{background:none;border:1px solid var(--ln);color:var(--tx)}.btn.r{background:var(--rd)}
+.big{font-size:52px;font-weight:700;color:var(--ac);line-height:1.1}.res{text-align:center;padding:20px 10px}
+.err{color:var(--rd);font-size:13px;min-height:18px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln);align-items:center}
+.li:last-child{border:0}.li small{color:var(--mu);display:block}
+.ic{border:1px solid var(--ln);background:none;color:var(--tx);border-radius:10px;min-width:44px;min-height:44px;font-size:16px;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{display:flex;max-width:560px;margin:0 auto}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:8px 2px;font:inherit;font-size:11px;min-height:58px;cursor:pointer}
+nav button span{display:block;font-size:21px}nav button.on{color:var(--ac);font-weight:600}
+nav .plus span{background:var(--ac);color:#fff;border-radius:50%;width:46px;height:46px;line-height:46px;margin:-18px auto 2px;font-size:28px}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+.modal[hidden],.scr[hidden]{display:none}.modal .card{max-width:360px;width:100%;margin:0}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:90%}.toast.on{opacity:1}
+.banner{background:var(--ac2);color:#2a1d00;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.banner.ice{background:#d6ebff;color:#0b2a4a}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:8px 0 10px}
+.chips button{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;white-space:nowrap;min-height:44px;cursor:pointer}
+.chips button.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+.hrs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.hr{min-width:64px;text-align:center;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 4px}.hr small{display:block;color:var(--mu);font-size:12px}
+.wxt{font-size:46px;font-weight:700;line-height:1}.wxr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="banner" id="bn">Avvio…</div>
+
+<section class="scr" id="home">
+<h1>Diario B10</h1>
+<div id="rem"></div>
+<div class="grid" id="kp"></div>
+<div class="card" id="wx">
+<div class="li" style="border:0;padding:0"><b>Meteo</b><button class="ic" id="wRf" aria-label="Aggiorna il meteo">↻</button></div>
+<div class="chips" id="wxSeg"><button data-l="o">Orzinuovi</button><button data-l="c">Corzano</button><button data-l="p">📍 La mia posizione</button></div>
+<div id="wxBody"></div>
+<div class="mini" style="margin-top:8px">Dati meteo di <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> · licenza <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
+<button class="btn o" id="wDemo" style="min-height:44px;margin-top:8px">Mostra dati di esempio (solo prova)</button>
+</div>
+<h2>Ultime registrazioni</h2><div class="card" id="last"></div>
+</section>
+
+<section class="scr" id="wb" hidden>
+<h1>Calcolatore WB Factory</h1>
+<div class="card">
+<div class="row"><div><label for="i0">Batteria iniziale (%)</label><input id="i0" inputmode="decimal" placeholder="es. 50"></div>
+<div><label for="i1">Batteria finale (%)</label><input id="i1" inputmode="decimal" placeholder="es. 80"></div></div>
+<div class="row"><div><label for="cap">Capacità (kWh)</label><input id="cap" inputmode="decimal"></div>
+<div><label for="pw">Potenza di ricarica</label><select id="pw"><option value="1.5">1,5 kW</option><option value="6.4" selected>6,4 kW</option></select></div></div>
+<label for="eff">Rendimento di ricarica % (facoltativo)</label><input id="eff" inputmode="decimal" placeholder="Vuoto: non stimato">
+<div class="err" id="err"></div></div>
+<div class="card res"><div class="sub" id="rl">Inserisci le percentuali</div><div class="big" id="rv">–</div><div style="font-size:20px;font-weight:600">kWh</div>
+<div class="sub" id="rt" style="margin-top:8px"></div><div class="sub" id="rg"></div>
+<button class="btn" id="cp">Copia</button><button class="btn o" id="rs">Azzera</button></div>
+<div class="sub">Stima dalla percentuale: non è una misura dell’energia prelevata dalla rete. La potenza cambia solo il tempo, mai i kWh.</div>
+</section>
+
+<section class="scr" id="add" hidden>
+<h1 id="addT">Nuova registrazione</h1>
+<div class="seg" id="addSeg"><button class="on" data-a="pr">🔌 Ricarica</button><button data-a="pb">⛽ Benzina</button></div>
+<div class="card" id="pr"></div><div class="card" id="pb" hidden></div>
+<button class="btn o" id="cancE" hidden>Annulla modifica</button>
+</section>
+
+<section class="scr" id="arch" hidden>
+<h1>Archivio</h1>
+<input id="q" placeholder="Cerca per data (es. 12/2026)" style="margin-bottom:10px">
+<div class="seg" id="fSeg"><button class="on" data-c="all">Tutto</button><button data-c="ricarica">Ricariche</button><button data-c="benzina">Benzina</button></div>
+<div class="card" id="aList"></div>
+</section>
+
+<section class="scr" id="dati" hidden>
+<h1>Dati e backup</h1>
+<div class="card"><label for="scap">Capacità batteria (kWh)</label><input id="scap" inputmode="decimal"><div class="mini">Usata come valore iniziale nel calcolatore e nelle ricariche.</div></div>
+<div class="card"><b>Backup</b><div class="mini" id="bk"></div>
+<button class="btn" id="bJ">Scarica backup completo (JSON)</button><button class="btn o" id="bC">Esporta per Excel (CSV)</button>
+<label for="fi">Ripristina da un file JSON</label><input type="file" id="fi" accept=".json,application/json"></div>
+<div class="card"><b>Salvataggio nel browser</b><div class="mini" id="meta" style="margin:6px 0"></div><div class="mini" id="st">Premi “Prova di salvataggio”.</div>
+<button class="btn o" id="tS">Prova di salvataggio</button><button class="btn o" id="tP">Richiedi archiviazione persistente</button></div>
+</section>
+</div>
+
+<nav><div>
+<button data-go="home"><span>🏠</span>Home</button><button data-go="wb"><span>⚡</span>WB</button>
+<button class="plus" data-go="add"><span>+</span>Nuova</button><button data-go="arch"><span>🗂</span>Archivio</button><button data-go="dati"><span>💾</span>Dati</button>
+</div></nav>
+<div class="modal" id="dlg" hidden><div class="card"><b>Eliminare questa registrazione?</b><div class="sub" style="margin:6px 0">Sparirà dall’archivio. Fai prima un backup se non sei sicuro.</div><div class="row"><button class="btn o" id="dNo">Annulla</button><button class="btn r" id="dSi">Elimina</button></div></div></div>
+<div class="modal" id="pdlg" hidden><div class="card"><b>Usare la tua posizione?</b><div class="sub" style="margin:6px 0">Il browser la legge una sola volta, adesso che l’hai scelta. Nessun tracciamento. Le coordinate restano in memoria fino alla chiusura dell’app: non finiscono in database, backup o archivio.</div><div class="row"><button class="btn o" id="pNo">Annulla</button><button class="btn" id="pSi">Consenti</button></div></div></div>
+<div class="modal" id="rdlg" hidden><div class="card"><b>Ripristinare il backup?</b><div class="sub" id="rtx" style="margin:6px 0"></div><div class="row"><button class="btn o" id="rNo">Annulla</button><button class="btn" id="rSi">Unisci</button></div><label for="rcf">Oppure sostituisci tutto: scrivi SOSTITUISCI</label><input id="rcf" autocomplete="off"><button class="btn r" id="rRp">Sostituisci tutto</button><div class="mini">Cancella le registrazioni presenti e le rimpiazza con quelle del file. Scarica prima un backup.</div></div></div>
+<div class="toast" id="ts"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pn=v=>{const x=parseFloat(String(v).replace(",","."));return isNaN(x)?null:x};
+const nf=n=>n==null?"":String(n).replace(".",",");
+const f2=n=>n.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+const f1=n=>n.toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:1});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsS=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const toast=t=>{const e=$("#ts");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2400)};
+const uid=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}};
+const nowI=()=>new Date().toISOString();
+const dloc=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const fD=s=>{if(!s)return"";const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/.exec(s);return m?m[3]+"/"+m[2]+"/"+m[1]+(m[4]?" "+m[4]:""):s};
+const eur=n=>n==null?"—":n===0?"gratis":f2(n)+" €";
+const dev=lsG("b10dev")||(()=>{const d=uid();lsS("b10dev",d);return d})();
+let R=[],idb=null,CFG={cap:18.8},editId=null,delId=null,pend=null;
+try{const c=JSON.parse(lsG("b10cfg")||"null");if(c&&c.cap>0)CFG=c}catch(e){}
+
+/* ---- archivio (IndexedDB) ---- */
+const openDB=()=>new Promise(res=>{try{const q=indexedDB.open("diario-b10",1);q.onupgradeneeded=()=>q.result.createObjectStore("rec",{keyPath:"id"});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)}catch(e){res(null)}});
+const tx=(m,fn)=>new Promise((res,rej)=>{const t=idb.transaction("rec",m);let r;try{r=fn(t.objectStore("rec"))}catch(e){rej(e);return}t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)});
+async function save(r){const i=R.findIndex(x=>x.id===r.id);if(i>=0)R[i]=r;else R.push(r);if(!idb)return false;try{await tx("readwrite",s=>s.put(r));return true}catch(e){return false}}
+const act=()=>R.filter(r=>!r.eliminatoIl);
+function status(){$("#bn").className="banner";$("#bn").textContent=idb?"Archivio nel browser attivo · "+act().length+" registrazioni":"⚠️ Archivio non disponibile: i dati restano solo finché questa pagina è aperta."}
+
+/* ---- navigazione ---- */
+function go(id){$$(".scr").forEach(e=>e.hidden=e.id!==id);$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===id));scrollTo(0,0);
+if(id==="home")home();if(id==="arch")arch();if(id==="dati")dati()}
+$$("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.go==="add")resetForms();go(b.dataset.go)});
+function seg(sel,fn){$$(sel+" button").forEach(b=>b.onclick=()=>{$$(sel+" button").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(b)})}
+
+/* ---- calcolatore WB ---- */
+function calc(){const a=pn($("#i0").value),b=pn($("#i1").value),c=pn($("#cap").value),w=+$("#pw").value,er=$("#err");er.textContent="";$("#rg").textContent="";$("#rt").textContent="";
+const bad=()=>{$("#rv").textContent="–";$("#cp").textContent="Copia";$("#rl").textContent="Inserisci le percentuali"};
+if(a==null||b==null||c==null){bad();if($("#i0").value||$("#i1").value)er.textContent="Compila tutti i campi con numeri validi.";return}
+if(a<0||a>100||b<0||b>100){bad();er.textContent="Le percentuali devono essere tra 0 e 100.";return}
+if(c<=0){bad();er.textContent="La capacità deve essere maggiore di zero.";return}
+const k=Math.abs(b-a)/100*c,s=f2(k);$("#rv").textContent=s;$("#cp").textContent="Copia "+s;
+$("#rl").textContent=b>a?"Energia stimata accumulata nella batteria":b<a?"Energia stimata utilizzata dalla batteria":"Nessuna variazione";
+if(b>a){const t=Math.round(k/w*60);$("#rt").textContent="Tempo teorico: circa "+(t>=60?Math.floor(t/60)+" h "+("0"+t%60).slice(-2)+" min":t+" minuti")+" a "+nf(w)+" kW";
+const e=pn($("#eff").value);if(e&&e>0&&e<=100)$("#rg").textContent="Energia dalla rete stimata: "+f2(k/(e/100))+" kWh (rendimento "+e+"%)"}}
+["#i0","#i1","#cap","#pw","#eff"].forEach(s=>$(s).addEventListener("input",calc));
+$("#cp").onclick=async()=>{const v=$("#rv").textContent;if(v==="–")return;try{await navigator.clipboard.writeText(v);toast("Copiato: "+v)}catch(e){toast("Copia automatica non disponibile: seleziona il numero")}};
+$("#rs").onclick=()=>{["#i0","#i1","#eff"].forEach(s=>$(s).value="");calc()};
+
+/* ---- moduli ---- */
+const fl=(id,l,a)=>`<label for="${id}">${l}</label><input id="${id}" ${a||""}>`;
+$("#pr").innerHTML=`<label for="r_t">Tipo di ricarica</label><select id="r_t"><option value="lavoro">Lavoro (gratuita)</option><option value="casa">Domestica</option><option value="pubblica">Pubblica</option></select>
+<div class="row"><div>${fl("r_dt","Data e ora",'type="datetime-local"')}</div><div>${fl("r_km","Km auto",'inputmode="numeric"')}</div></div>
+<div class="row"><div>${fl("r_i","Batteria iniziale %",'inputmode="decimal"')}</div><div>${fl("r_f","Batteria finale %",'inputmode="decimal"')}</div></div>
+<div class="row"><div>${fl("r_c","Capacità kWh",'inputmode="decimal"')}</div><div><label for="r_w">Potenza</label><select id="r_w"><option value="1.5">1,5 kW</option><option value="6.4">6,4 kW</option></select></div></div>
+<div class="row"><div>${fl("r_ks","kWh stimati (auto)","disabled")}</div><div>${fl("r_km2","kWh misurati (facoltativo)",'inputmode="decimal"')}</div></div>
+<div class="row"><div>${fl("r_p","€ per kWh",'inputmode="decimal"')}</div><div>${fl("r_tot","Costo totale €",'inputmode="decimal"')}</div></div>
+${fl("r_l","Luogo")}<label for="r_n">Note</label><textarea id="r_n" rows="2"></textarea><div class="err" id="r_e"></div>
+<button class="btn" id="r_s">Salva ricarica</button>`;
+$("#pb").innerHTML=`<div class="row"><div>${fl("b_dt","Data e ora",'type="datetime-local"')}</div><div>${fl("b_km","Km auto",'inputmode="numeric"')}</div></div>
+<div class="row"><div>${fl("b_l","Litri",'inputmode="decimal"')}</div><div>${fl("b_p","Prezzo al litro €",'inputmode="decimal"')}</div></div>
+${fl("b_tot","Importo totale €",'inputmode="decimal"')}<div class="mini">Inserisci due valori su tre: il terzo si calcola da solo.</div>
+<label for="b_f">Tipo di rifornimento</label><select id="b_f"><option value="1">Pieno</option><option value="0">Parziale</option></select>
+<label for="b_n">Note</label><textarea id="b_n" rows="2"></textarea><div class="err" id="b_e"></div><button class="btn" id="b_s">Salva rifornimento</button>`;
+seg("#addSeg",b=>{$("#pr").hidden=b.dataset.a!=="pr";$("#pb").hidden=b.dataset.a!=="pb"});
+function rKwh(){const i=pn($("#r_i").value),f=pn($("#r_f").value),c=pn($("#r_c").value);$("#r_ks").value=i!=null&&f!=null&&c>0&&f>i?f2((f-i)/100*c):""}
+function rTipo(){const l=$("#r_t").value==="lavoro";$("#r_p").disabled=$("#r_tot").disabled=l;if(l){$("#r_p").value="0";$("#r_tot").value="0"}}
+["#r_i","#r_f","#r_c"].forEach(s=>$(s).addEventListener("input",rKwh));$("#r_t").onchange=rTipo;
+function resetForms(){editId=null;$("#addT").textContent="Nuova registrazione";$("#cancE").hidden=true;
+$("#r_t").value="lavoro";["r_km","r_i","r_f","r_km2","r_ks","r_l","r_n","b_km","b_l","b_p","b_tot","b_n"].forEach(i=>$("#"+i).value="");
+$("#r_dt").value=$("#b_dt").value=dloc();$("#r_c").value=nf(CFG.cap);$("#r_w").value="6.4";$("#b_f").value="1";rTipo();$("#r_e").textContent=$("#b_e").textContent=""}
+const base=()=>({id:uid(),creatoIl:nowI(),modificatoIl:nowI(),eliminatoIl:null,idDispositivo:dev,versioneFormato:1});
+async function fin(r,msg){const ok=await save(r);status();if(!ok)toast("⚠️ Salvato solo in memoria: archivio non disponibile");else toast(msg);const was=editId;resetForms();if(was)go("arch")}
+$("#r_s").onclick=async()=>{const e=$("#r_e");e.textContent="";const t=$("#r_t").value,i=pn($("#r_i").value),f=pn($("#r_f").value),c=pn($("#r_c").value),km=pn($("#r_km").value),km2=pn($("#r_km2").value),dt=$("#r_dt").value;
+if(!dt)return e.textContent="Inserisci data e ora.";
+if(i==null||f==null||i<0||i>100||f<0||f>100)return e.textContent="Le percentuali devono essere numeri tra 0 e 100.";
+if(f<=i)return e.textContent="Per una ricarica la percentuale finale deve essere maggiore di quella iniziale.";
+if(c==null||c<=0)return e.textContent="Inserisci una capacità valida.";
+if($("#r_km").value&&(km==null||km<0))return e.textContent="Chilometraggio non valido.";
+const ks=Math.round((f-i)/100*c*100)/100,kb=km2!=null?km2:ks;let p=t==="lavoro"?0:pn($("#r_p").value),tot=t==="lavoro"?0:pn($("#r_tot").value);
+if(t!=="lavoro"&&tot==null&&p!=null)tot=Math.round(kb*p*100)/100;
+const old=editId&&R.find(x=>x.id===editId);
+await fin({...(old?{...old,modificatoIl:nowI()}:base()),tipo:"ricarica",tipoRicarica:t,data:dt,km,percIniziale:i,percFinale:f,capacita:c,potenza:+$("#r_w").value,kwhStimati:ks,kwhMisurati:km2,prezzoKwh:p,costo:tot,luogo:$("#r_l").value.trim(),note:$("#r_n").value.trim()},editId?"Ricarica modificata":"Ricarica salvata")};
+$("#b_s").onclick=async()=>{const e=$("#b_e");e.textContent="";const dt=$("#b_dt").value,km=pn($("#b_km").value);let l=pn($("#b_l").value),p=pn($("#b_p").value),t=pn($("#b_tot").value);
+if(!dt)return e.textContent="Inserisci data e ora.";
+if($("#b_km").value&&(km==null||km<0))return e.textContent="Chilometraggio non valido.";
+const n=[l,p,t].filter(x=>x!=null).length;if(n<2)return e.textContent="Inserisci almeno due valori tra litri, prezzo e totale.";
+if([l,p,t].some(x=>x!=null&&x<=0))return e.textContent="I valori devono essere maggiori di zero.";
+if(l==null)l=Math.round(t/p*100)/100;else if(p==null)p=Math.round(t/l*1000)/1000;else if(t==null)t=Math.round(l*p*100)/100;
+const old=editId&&R.find(x=>x.id===editId);
+await fin({...(old?{...old,modificatoIl:nowI()}:base()),tipo:"benzina",data:dt,km,litri:l,prezzoLitro:p,costo:t,pieno:$("#b_f").value==="1",note:$("#b_n").value.trim()},editId?"Rifornimento modificato":"Rifornimento salvato")};
+$("#cancE").onclick=()=>{resetForms();go("arch")};
+function edit(id){const r=R.find(x=>x.id===id);if(!r)return;resetForms();editId=id;$("#addT").textContent="Modifica registrazione";$("#cancE").hidden=false;
+if(r.tipo==="ricarica"){$$("#addSeg button")[0].click();$("#r_t").value=r.tipoRicarica;$("#r_dt").value=r.data;$("#r_km").value=nf(r.km);$("#r_i").value=nf(r.percIniziale);$("#r_f").value=nf(r.percFinale);$("#r_c").value=nf(r.capacita);$("#r_w").value=String(r.potenza);$("#r_km2").value=nf(r.kwhMisurati);$("#r_p").value=nf(r.prezzoKwh);$("#r_tot").value=nf(r.costo);$("#r_l").value=r.luogo||"";$("#r_n").value=r.note||"";rKwh();rTipo2(r)}
+else{$$("#addSeg button")[1].click();$("#b_dt").value=r.data;$("#b_km").value=nf(r.km);$("#b_l").value=nf(r.litri);$("#b_p").value=nf(r.prezzoLitro);$("#b_tot").value=nf(r.costo);$("#b_f").value=r.pieno?"1":"0";$("#b_n").value=r.note||""}
+go("add")}
+function rTipo2(r){const l=r.tipoRicarica==="lavoro";$("#r_p").disabled=$("#r_tot").disabled=l}
+
+/* ---- archivio ---- */
+let fc="all";seg("#fSeg",b=>{fc=b.dataset.c;arch()});$("#q").oninput=()=>arch();
+const ttl=r=>r.tipo==="ricarica"?"🔌 Ricarica "+({lavoro:"al lavoro",casa:"domestica",pubblica:"pubblica"}[r.tipoRicarica]||"")+" · "+f2(r.kwhMisurati!=null?r.kwhMisurati:r.kwhStimati)+" kWh":"⛽ "+(r.pieno?"Pieno":"Parziale")+" · "+f2(r.litri)+" L";
+function row(r,btn){return`<div class="li"><div>${esc(ttl(r))}<small>${esc(fD(r.data))}${r.km!=null?" · "+r.km.toLocaleString("it-IT")+" km":""}</small></div><div style="white-space:nowrap"><b>${eur(r.costo)}</b>${btn?` <button class="ic" data-e="${r.id}" aria-label="Modifica">✎</button> <button class="ic" data-d="${r.id}" aria-label="Elimina">🗑</button>`:""}</div></div>`}
+function arch(){const q=$("#q").value.trim();let a=act().filter(r=>fc==="all"||r.tipo===fc).filter(r=>!q||fD(r.data).includes(q)).sort((x,y)=>y.data.localeCompare(x.data));
+$("#aList").innerHTML=a.length?a.map(r=>row(r,true)).join(""):'<div class="mini">Nessuna registrazione. Usa il pulsante + per aggiungerne una.</div>'}
+$("#aList").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.e)edit(b.dataset.e);if(b.dataset.d){delId=b.dataset.d;$("#dlg").hidden=false}};
+$("#dNo").onclick=()=>$("#dlg").hidden=true;
+$("#dSi").onclick=async()=>{$("#dlg").hidden=true;const r=R.find(x=>x.id===delId);if(!r)return;r.eliminatoIl=nowI();r.modificatoIl=nowI();await save(r);status();arch();toast("Registrazione eliminata")};
+
+/* ---- home ---- */
+function home(){const a=act(),sp=a.reduce((s,r)=>s+(r.costo||0),0),kw=a.filter(r=>r.tipo==="ricarica").reduce((s,r)=>s+(r.kwhMisurati!=null?r.kwhMisurati:r.kwhStimati),0),L=a.filter(r=>r.tipo==="benzina").reduce((s,r)=>s+r.litri,0);
+const kms=a.map(r=>r.km).filter(x=>x!=null),dk=kms.length>1?Math.max(...kms)-Math.min(...kms):0;
+const bz=a.filter(r=>r.tipo==="benzina"&&r.km!=null).sort((x,y)=>x.km-y.km),fu=bz.filter(r=>r.pieno);let cons="n.d.";
+if(fu.length>=2){const k0=fu[0].km,k1=fu[fu.length-1].km,lt=bz.filter(r=>r.km>k0&&r.km<=k1).reduce((s,r)=>s+r.litri,0);if(k1>k0)cons=f1(lt/(k1-k0)*100)+" L/100 km"}
+const K=[["Costo al km (stimato)",dk>0&&sp>0?f2(sp/dk)+" €/km":"n.d."],["Spesa totale",f2(sp)+" €"],["Energia registrata",f1(kw)+" kWh"],["Benzina acquistata",f1(L)+" L"],["Km tra prima e ultima voce",dk?dk.toLocaleString("it-IT")+" km":"n.d."],["Consumo benzina (tra pieni)",cons]];
+$("#kp").innerHTML=K.map(k=>`<div class="card kpi"><span>${k[0]}</span><b>${esc(k[1])}</b></div>`).join("");
+const l=a.sort((x,y)=>y.data.localeCompare(x.data)).slice(0,3);$("#last").innerHTML=l.length?l.map(r=>row(r,false)).join(""):'<div class="mini">Ancora nessuna registrazione.</div>';
+const b=lsG("b10bk"),old=!b||(Date.now()-new Date(b))>14*864e5;$("#rem").innerHTML=a.length&&old?'<div class="banner">Promemoria: non fai un backup da più di 14 giorni. Vai in “Dati”.</div>':"";wr()}
+
+/* ---- backup ---- */
+async function dl(name,data,type){let d=null;try{d=window.claude&&await claude.use("downloads")}catch(e){}
+if(d){try{await d.save({filename:name,data});return true}catch(e){if(e&&e.code==="declined"){toast("Salvataggio annullato");return false}}}
+try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();return true}catch(e){toast("Download non disponibile in questo ambiente");return false}}
+const dstamp=()=>new Date().toISOString().slice(0,10);
+$("#bJ").onclick=async()=>{const o={app:"DiarioB10",versioneFormato:1,esportatoIl:nowI(),impostazioni:CFG,registrazioni:R};if(await dl("diario-b10-backup-"+dstamp()+".json",JSON.stringify(o,null,1),"application/json")){lsS("b10bk",nowI());dati();toast("Backup pronto")}};
+$("#bC").onclick=async()=>{const q=v=>{if(v==null)return"";if(typeof v==="number")return String(v).replace(".",",");return'"'+String(v).replace(/"/g,'""')+'"'};
+const H=["tipo","sottotipo","data","ora","km","perc_iniziale","perc_finale","capacita_kWh","potenza_kW","kWh_stimati","kWh_misurati","litri","prezzo_unitario","costo_euro","pieno","luogo","note","id","modificato_il"];
+const rows=act().sort((x,y)=>x.data.localeCompare(y.data)).map(r=>{const d=fD(r.data).split(" ");return[r.tipo,r.tipoRicarica||"",d[0],d[1]||"",r.km,r.percIniziale,r.percFinale,r.capacita,r.potenza,r.kwhStimati,r.kwhMisurati,r.litri,r.prezzoKwh!=null?r.prezzoKwh:r.prezzoLitro,r.costo,r.tipo==="benzina"?(r.pieno?"sì":"no"):"",r.luogo||"",r.note||"",r.id,r.modificatoIl].map(q).join(";")});
+if(await dl("diario-b10-"+dstamp()+".csv","\ufeff"+H.join(";")+"\r\n"+rows.join("\r\n"),"text/csv"))toast("CSV pronto")};
+$("#fi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let o;
+try{o=JSON.parse(await f.text())}catch(x){return toast("File non valido: non è un JSON leggibile")}
+if(!o||o.app!=="DiarioB10"||!Array.isArray(o.registrazioni))return toast("File non valido: non è un backup di Diario B10");
+if(typeof o.versioneFormato!=="number"||o.versioneFormato>1)return toast("Backup creato da una versione più recente: aggiorna l’app");
+const ok=o.registrazioni.filter(r=>r&&typeof r.id==="string"&&["ricarica","benzina"].includes(r.tipo)&&typeof r.data==="string"&&typeof r.modificatoIl==="string");
+pend=ok;$("#rtx").textContent="Il file contiene "+ok.length+" registrazioni valide"+(ok.length<o.registrazioni.length?" e "+(o.registrazioni.length-ok.length)+" scartate perché incomplete":"")+". Verranno unite a quelle presenti: a parità di identificativo vince la più recente. Nulla viene cancellato.";$("#rdlg").hidden=false};
+$("#rNo").onclick=()=>{pend=null;$("#rcf").value="";$("#rdlg").hidden=true};
+$("#rRp").onclick=async()=>{if($("#rcf").value.trim()!=="SOSTITUISCI"){toast("Scrivi SOSTITUISCI per confermare");return}
+$("#rdlg").hidden=true;const p=pend||[];if(idb){try{await tx("readwrite",s=>s.clear())}catch(e){toast("Errore: archivio non modificato");return}}
+R=[];for(const r of p)await save(r);pend=null;$("#rcf").value="";status();dati();toast("Archivio sostituito: "+p.length+" registrazioni")};
+$("#rSi").onclick=async()=>{$("#rdlg").hidden=true;let n=0;for(const r of pend||[]){const x=R.find(y=>y.id===r.id);if(!x||r.modificatoIl>x.modificatoIl){await save(r);n++}}pend=null;status();dati();toast("Ripristino completato: "+n+" registrazioni aggiornate")};
+
+/* ---- dati / persistenza ---- */
+function dati(){$("#scap").value=nf(CFG.cap);const b=lsG("b10bk");$("#bk").textContent="Ultimo backup: "+(b?fD(b.slice(0,16)):"mai")+" · promemoria dopo 14 giorni";
+let m=null;try{m=JSON.parse(lsG("b10meta"))}catch(e){}
+$("#meta").textContent=m?"Aperture registrate: "+m.n+" · primo avvio: "+fD(m.p.slice(0,16))+" · registrazioni trovate all’ultima apertura: "+m.t:"Registro delle aperture non disponibile."}
+$("#scap").onchange=()=>{const c=pn($("#scap").value);if(c>0){CFG.cap=c;lsS("b10cfg",JSON.stringify(CFG));$("#cap").value=nf(c);toast("Capacità salvata")}else{toast("Valore non valido");$("#scap").value=nf(CFG.cap)}};
+$("#tS").onclick=async()=>{const o=[];
+try{localStorage.setItem("b10t","1");o.push("localStorage: "+(localStorage.getItem("b10t")==="1"?"scrittura e lettura riuscite":"lettura fallita"));localStorage.removeItem("b10t")}catch(e){o.push("localStorage: non disponibile")}
+if(idb){try{await tx("readwrite",s=>s.put({id:"__t",tipo:"t"}));const g=await tx("readonly",s=>s.get("__t"));await tx("readwrite",s=>s.delete("__t"));o.push("IndexedDB: "+(g&&g.id==="__t"?"scrittura e lettura riuscite":"lettura fallita"))}catch(e){o.push("IndexedDB: errore")}}else o.push("IndexedDB: non disponibile");
+try{o.push("Archiviazione persistente: "+(navigator.storage&&navigator.storage.persisted?(await navigator.storage.persisted()?"concessa":"non concessa"):"funzione non disponibile"))}catch(e){o.push("Archiviazione persistente: errore")}
+$("#st").innerHTML=o.map(esc).join("<br>")+"<br><i>Questa prova riguarda solo la sessione in corso. Che i dati restino dopo la chiusura del browser va verificato chiudendo e riaprendo la pagina.</i>"};
+$("#tP").onclick=async()=>{try{if(!navigator.storage||!navigator.storage.persist)return $("#st").textContent="Richiesta non possibile: funzione non disponibile in questo browser.";const r=await navigator.storage.persist();$("#st").textContent=r?"Archiviazione persistente concessa dal browser.":"Il browser non ha concesso l’archiviazione persistente. I dati sono salvati ma potrebbero essere eliminati dal browser in caso di poco spazio: fai backup regolari."}catch(e){$("#st").textContent="Richiesta fallita."}};
+
+/* ---- meteo ---- */
+const LOC={o:{n:"Orzinuovi (BS)",la:45.4025,lo:9.9242},c:{n:"Corzano (BS)",la:45.4378,lo:10.0072},p:{n:"La tua posizione"}};
+let wl="o",pos=null,wmsg="",wd={};
+["o","c","p"].forEach(k=>{try{const j=JSON.parse(lsG("b10wx:"+k)||"null");if(j&&j.cur)wd[k]=j}catch(e){}});
+const wk=c=>c===0?["☀️","Sereno"]:c<=2?["🌤","Parzialmente nuvoloso"]:c===3?["☁️","Nuvoloso"]:c<=48?["🌫","Nebbia"]:c<=57?["🌦","Pioviggine"]:c<=67||(c>=80&&c<=82)?["🌧","Pioggia"]:c<=77||c===85||c===86?["❄️","Neve"]:["⛈","Temporale"];
+function pw(j){const H=j.hourly,ct=j.current.time.slice(0,13),i0=Math.max(0,H.time.findIndex(x=>x.slice(0,13)===ct)),hours=[];
+for(let i=i0;i<Math.min(i0+12,H.time.length);i++)hours.push({h:H.time[i].slice(11,16),t:H.temperature_2m[i],p:H.precipitation_probability[i],c:H.weather_code[i]});
+const d1=j.daily.time[1],mi=[];H.time.forEach((x,i)=>{const h=+x.slice(11,13);if(x.slice(0,10)===d1&&h>=7&&h<=10)mi.push(i)});
+const mt=mi.map(i=>H.temperature_2m[i]),mp=mi.map(i=>H.precipitation_probability[i]||0);
+return{t:Date.now(),cur:{t:j.current.temperature_2m,a:j.current.apparent_temperature,c:j.current.weather_code},min:j.daily.temperature_2m_min[0],max:j.daily.temperature_2m_max[0],pp:j.daily.precipitation_probability_max[0],hours,dom:mi.length?{min:Math.min(...mt),max:Math.max(...mt),pp:Math.max(...mp),c:H.weather_code[mi[Math.min(1,mi.length-1)]]}:null}}
+async function wf(k,man){if(!man&&wd[k]&&!wd[k].demo&&Date.now()-wd[k].t<174e4)return;let la,lo;if(k==="p"){if(!pos)return;la=pos.la;lo=pos.lo}else{la=LOC[k].la;lo=LOC[k].lo}
+const u="https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_min,temperature_2m_max,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=2";
+const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
+try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;wd[k]=pw(await r.json());lsS("b10wx:"+k,JSON.stringify(wd[k]));wmsg=""}
+catch(e){wmsg="Meteo non raggiungibile: mostro l’ultimo dato disponibile."+(wd[k]?"":" Nessun dato salvato.")}
+clearTimeout(to);wr()}
+function wr(){$$("#wxSeg button").forEach(x=>x.classList.toggle("on",x.dataset.l===wl));const d=wd[wl];let h;
+if(!d)h=`<div class="mini">${esc(LOC[wl].n)}</div><div class="mini" style="margin:8px 0">Nessun dato meteo disponibile.</div>`;
+else{const c=wk(d.cur.c),fr=d.dom&&d.dom.min<=3;
+h=`<div class="mini">${esc(LOC[wl].n)}${wl==="p"?" · coordinate non salvate":""}${d.demo?" · DATI DI ESEMPIO":""}</div><div class="wxr"><div><span class="wxt">${f1(d.cur.t)}°</span><div class="mini">Percepita ${f1(d.cur.a)}°</div></div><div style="text-align:right;font-size:40px">${c[0]}<div class="mini">${c[1]}</div></div></div>`
++(fr?`<div class="banner ice" style="margin:10px 0"><b>❄️ ${d.dom.min<=0?"Possibile rischio gelo":"Temperature prossime a 0 °C"}</b><br>Domani mattina (07:00–10:00) minima prevista ${f1(d.dom.min)} °C. È solo un possibile rischio: la previsione riguarda l’aria e non garantisce la presenza di ghiaccio sulla strada. Guida con prudenza.</div>`:"")
++`<div class="grid" style="margin:12px 0"><div class="kpi"><span>Minima / massima</span><b style="font-size:18px">${Math.round(d.min)}° / ${Math.round(d.max)}°</b></div><div class="kpi"><span>Probabilità di pioggia</span><b style="font-size:18px">${d.pp==null?"n.d.":d.pp+"%"}</b></div></div>`
++`<b style="font-size:14px">Prossime ore</b><div class="hrs" style="margin-top:6px">${d.hours.map(x=>`<div class="hr"><small>${x.h}</small><div>${wk(x.c)[0]}</div><b>${Math.round(x.t)}°</b><small>${x.p==null?"":x.p+"%"}</small></div>`).join("")}</div>`
++(d.dom?`<div class="li"><div><b>Domani mattina</b> <span class="mini">(07:00–10:00)</span><small>${wk(d.dom.c)[0]} ${wk(d.dom.c)[1]} · pioggia ${d.dom.pp}%</small></div><b>${Math.round(d.dom.min)}° → ${Math.round(d.dom.max)}°</b></div>`:"")}
+$("#wxBody").innerHTML=(wmsg?`<div class="banner">${esc(wmsg)}</div>`:"")+h+'<div id="wxFr" style="margin-top:6px"></div>';wfr()}
+function wfr(){const d=wd[wl],e=$("#wxFr");if(!e)return;if(!d){e.innerHTML='<div class="mini">Ultimo aggiornamento: mai</div>';return}
+const a=Math.round((Date.now()-d.t)/60000),old=a>45,ag=a<1?"meno di 1 min":a<60?a+" min":Math.floor(a/60)+" h "+a%60+" min",D=new Date(d.t);
+e.innerHTML=`<div class="${old?"banner":"mini"}" style="margin:0">${old?"⚠️ <b>Dati vecchi</b> · ":""}Ultimo aggiornamento: <b>${D.toLocaleDateString("it-IT")} ${D.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</b> (${ag} fa)${old?". Tocca ↻ per aggiornare.":" · automatico ogni 30 minuti"}</div>`}
+$("#wxSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;const l=b.dataset.l;if(l==="p"&&!pos){$("#pdlg").hidden=false;return}wl=l;wmsg="";wr();wf(l,false)};
+$("#wRf").onclick=()=>{if(wl==="p"&&!pos){$("#pdlg").hidden=false;return}wf(wl,true);toast("Aggiorno il meteo…")};
+$("#pNo").onclick=()=>$("#pdlg").hidden=true;
+$("#pSi").onclick=()=>{$("#pdlg").hidden=true;if(!navigator.geolocation){wmsg="La posizione non è disponibile su questo dispositivo. Puoi usare Orzinuovi e Corzano.";wr();return}
+navigator.geolocation.getCurrentPosition(p=>{pos={la:p.coords.latitude,lo:p.coords.longitude};wl="p";wmsg="";wr();wf("p",true)},er=>{wmsg=er.code===1?"Permesso di posizione negato. Puoi usare Orzinuovi e Corzano.":"Posizione non disponibile al momento. Puoi usare Orzinuovi e Corzano.";wr()},{timeout:10000,maximumAge:0})};
+$("#wDemo").onclick=()=>{const h=[],n=new Date().getHours();for(let i=0;i<12;i++)h.push({h:("0"+(n+i)%24).slice(-2)+":00",t:3+Math.sin(i/3)*2,p:[5,5,10,15,20,30,35,25,15,10,10,5][i],c:[1,1,2,3,61,61,3,2,45,45,0,0][i]});
+wd[wl]={t:Date.now(),demo:true,cur:{t:3.4,a:1.2,c:2},min:0,max:6,pp:35,hours:h,dom:{min:1.5,max:5,pp:10,c:45}};wmsg="";wr()};
+setInterval(()=>{if(!document.hidden&&(wl!=="p"||pos))wf(wl,false)},18e5);setInterval(wfr,6e4);
+
+/* ---- avvio ---- */
+(async()=>{idb=await openDB();if(idb){try{R=await tx("readonly",s=>s.getAll())||[]}catch(e){R=[]}}
+let m=null;try{m=JSON.parse(lsG("b10meta"))}catch(e){}m=m||{n:0,p:nowI(),t:0};m.t=act().length;m.n++;lsS("b10meta",JSON.stringify(m));
+$("#cap").value=nf(CFG.cap);$("#cap").dispatchEvent(new Event("input"));resetForms();status();go("home");wf("o",false)})();
+if(location.protocol.indexOf("http")===0&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>

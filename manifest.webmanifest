@@ -1,0 +1,6 @@
+{
+"name":"Diario B10","short_name":"Diario B10","description":"Diario personale dei consumi della Leapmotor B10 REEV",
+"start_url":"./","scope":"./","display":"standalone","lang":"it",
+"background_color":"#0e1513","theme_color":"#0fa57a",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]
+}
