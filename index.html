@@ -28,6 +28,7 @@ label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
 input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;min-height:48px}
 input:disabled{opacity:.6}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;background:var(--ac);color:#fff;min-height:50px;margin-top:12px;cursor:pointer}
+.btn:disabled{opacity:.6}
 .btn.o{background:none;border:1px solid var(--ln);color:var(--tx)}.btn.r{background:var(--rd)}
 .big{font-size:52px;font-weight:700;color:var(--ac);line-height:1.1}.res{text-align:center;padding:20px 10px}
 .err{color:var(--rd);font-size:13px;min-height:18px}
@@ -81,7 +82,7 @@ a{color:var(--ac)}
 <div class="err" id="err"></div></div>
 <div class="card res"><div class="sub" id="rl">Inserisci le percentuali</div><div class="big" id="rv">–</div><div style="font-size:20px;font-weight:600">kWh</div>
 <div class="sub" id="rt" style="margin-top:8px"></div><div class="sub" id="rg"></div>
-<button class="btn" id="cp">Copia</button><button class="btn o" id="rs">Azzera</button><button class="btn o" id="toR" hidden>Salva come ricarica al lavoro</button></div>
+<button class="btn" id="toR" hidden>Salva come ricarica al lavoro</button><button class="btn r" id="rs">Azzera</button></div>
 <div class="sub">Stima dalla percentuale: non è una misura dell’energia prelevata dalla rete. La potenza cambia solo il tempo, mai i kWh.</div>
 </section>
 
@@ -153,16 +154,15 @@ function seg(sel,fn){$$(sel+" button").forEach(b=>b.onclick=()=>{$$(sel+" button
 
 /* ---- calcolatore WB ---- */
 function calc(){const a=pn($("#i0").value),b=pn($("#i1").value),c=pn($("#cap").value),w=+$("#pw").value,er=$("#err");er.textContent="";$("#rg").textContent="";$("#rt").textContent="";
-const bad=()=>{$("#rv").textContent="–";$("#cp").textContent="Copia";$("#rl").textContent="Inserisci le percentuali"};
+const bad=()=>{$("#rv").textContent="–";$("#rl").textContent="Inserisci le percentuali"};
 if(a==null||b==null||c==null){bad();if($("#i0").value||$("#i1").value)er.textContent="Compila tutti i campi con numeri validi.";return}
 if(a<0||a>100||b<0||b>100){bad();er.textContent="Le percentuali devono essere tra 0 e 100.";return}
 if(c<=0){bad();er.textContent="La capacità deve essere maggiore di zero.";return}
-const k=Math.abs(b-a)/100*c,s=f2(k);$("#rv").textContent=s;$("#cp").textContent="Copia "+s;
+const k=Math.abs(b-a)/100*c,s=f2(k);$("#rv").textContent=s;
 $("#rl").textContent=b>a?"Energia stimata accumulata nella batteria":b<a?"Energia stimata utilizzata dalla batteria":"Nessuna variazione";
 if(b>a){const t=Math.round(k/w*60);$("#rt").textContent="Tempo teorico: circa "+(t>=60?Math.floor(t/60)+" h "+("0"+t%60).slice(-2)+" min":t+" minuti")+" a "+nf(w)+" kW";
 const e=pn($("#eff").value);if(e&&e>0&&e<=100)$("#rg").textContent="Energia dalla rete stimata: "+f2(k/(e/100))+" kWh (rendimento "+e+"%)"}}
 ["#i0","#i1","#cap","#pw","#eff"].forEach(s=>$(s).addEventListener("input",calc));
-$("#cp").onclick=async()=>{const v=$("#rv").textContent;if(v==="–")return;try{await navigator.clipboard.writeText(v);toast("Copiato: "+v)}catch(e){toast("Copia automatica non disponibile: seleziona il numero")}};
 $("#rs").onclick=()=>{["#i0","#i1","#eff"].forEach(s=>$(s).value="");calc();updTo()};
 function updTo(){$("#toR").disabled=false;$("#toR").textContent="Salva come ricarica al lavoro";const a=pn($("#i0").value),b=pn($("#i1").value),c=pn($("#cap").value);$("#toR").hidden=!(a!=null&&b!=null&&c>0&&a>=0&&b<=100&&b>a)}
 ["#i0","#i1","#cap","#pw"].forEach(s=>$(s).addEventListener("input",updTo));
