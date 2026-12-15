@@ -52,6 +52,11 @@ nav .plus span{background:var(--ac);color:#fff;border-radius:50%;width:46px;heig
 .hr{min-width:64px;text-align:center;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 4px}.hr small{display:block;color:var(--mu);font-size:12px}
 .wxt{font-size:46px;font-weight:700;line-height:1}.wxr{display:flex;justify-content:space-between;align-items:center;gap:10px}
 a{color:var(--ac)}
+.al{display:flex;gap:10px;align-items:center;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:700;cursor:pointer}
+.al.y{background:#ffd23f;color:#3a2a00}
+.al.r{background:#ff1a1a;color:#fff}
+.bars{width:100%;height:auto;margin-top:6px}
+.tg{font-size:11px;border:1px solid var(--ln);border-radius:99px;padding:1px 8px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -59,6 +64,7 @@ a{color:var(--ac)}
 <div class="banner" id="bn">Avvio…</div>
 
 <section class="scr" id="home">
+<div id="alr"></div>
 <h1>Diario B10</h1>
 <div id="rem"></div>
 <div class="grid" id="kp"></div><div id="scd"></div>
@@ -100,9 +106,26 @@ a{color:var(--ac)}
 <div class="card" id="aList"></div>
 </section>
 
+<section class="scr" id="stats" hidden>
+<h1>Statistiche</h1>
+<div class="seg" id="stSeg"><button data-p="7">7 giorni</button><button class="on" data-p="30">30 giorni</button><button data-p="m">Mese</button><button data-p="y">Anno</button><button data-p="c">Date…</button></div>
+<div class="row" id="stCus" hidden><div><label for="sa">Dal</label><input id="sa" type="date"></div><div><label for="sb">Al</label><input id="sb" type="date"></div></div>
+<div class="mini" id="stRg" style="margin:6px 0 10px"></div>
+<div class="grid" id="stK"></div><div id="stC"></div>
+<div class="mini">I valori “stimati” derivano da percentuali di batteria o dal contachilometri e non sono misure dirette. I rifornimenti senza km non entrano nei consumi. Il costo al km non include manutenzione e bollo.</div>
+</section>
+
+<section class="scr" id="more" hidden>
+<h1>Altro</h1>
+<div class="card"><div class="li" data-go="arch" role="button" tabindex="0"><div>🗂 Archivio<small>Cerca, modifica ed elimina le registrazioni</small></div><span>›</span></div>
+<div class="li" data-go="dati" role="button" tabindex="0"><div>💾 Dati e backup<small>Backup, CSV, impostazioni, tema</small></div><span>›</span></div></div>
+</section>
+
 <section class="scr" id="dati" hidden>
 <h1>Dati e backup</h1>
 <div class="card"><label for="scap">Capacità batteria (kWh)</label><input id="scap" inputmode="decimal"><div class="mini">Usata come valore iniziale nel calcolatore e nelle ricariche.</div></div>
+<div class="card"><label for="s_imm">Data di prima immatricolazione</label><input id="s_imm" type="date"><div class="mini">Serve a calcolare la prima revisione: 4 anni dall’immatricolazione, entro l’ultimo giorno del mese. Poi ogni 2 anni.</div></div>
+<div class="card"><label for="s_eff">Rendimento di ricarica % (facoltativo)</label><input id="s_eff" inputmode="decimal" placeholder="Vuoto: non stimato"><div class="mini">Serve a stimare l’energia prelevata dalla rete. Non propongo un valore: inseriscilo solo se lo conosci.</div><label for="s_th">Tema</label><select id="s_th"><option value="auto">Automatico</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></div>
 <div class="card"><b>Backup</b><div class="mini" id="bk"></div>
 <button class="btn" id="bJ">Scarica backup completo (JSON)</button><button class="btn o" id="bC">Esporta per Excel (CSV)</button>
 <label for="fi">Ripristina da un file JSON</label><input type="file" id="fi" accept=".json,application/json"></div>
@@ -113,11 +136,12 @@ a{color:var(--ac)}
 
 <nav><div>
 <button data-go="home"><span>🏠</span>Home</button><button data-go="wb"><span>⚡</span>WB</button>
-<button class="plus" data-go="add"><span>+</span>Nuova</button><button data-go="arch"><span>🗂</span>Archivio</button><button data-go="dati"><span>💾</span>Dati</button>
+<button class="plus" data-go="add"><span>+</span>Nuova</button><button data-go="stats"><span>📊</span>Statistiche</button><button data-go="more"><span>☰</span>Altro</button>
 </div></nav>
 <div class="modal" id="dlg" hidden><div class="card"><b>Eliminare questa registrazione?</b><div class="sub" style="margin:6px 0">Sparirà dall’archivio. Fai prima un backup se non sei sicuro.</div><div class="row"><button class="btn o" id="dNo">Annulla</button><button class="btn r" id="dSi">Elimina</button></div></div></div>
 <div class="modal" id="pdlg" hidden><div class="card"><b>Usare la tua posizione?</b><div class="sub" style="margin:6px 0">Il browser la legge una sola volta, adesso che l’hai scelta. Nessun tracciamento. Le coordinate restano in memoria fino alla chiusura dell’app: non finiscono in database, backup o archivio.</div><div class="row"><button class="btn o" id="pNo">Annulla</button><button class="btn" id="pSi">Consenti</button></div></div></div>
 <div class="modal" id="rdlg" hidden><div class="card"><b>Ripristinare il backup?</b><div class="sub" id="rtx" style="margin:6px 0"></div><div class="row"><button class="btn o" id="rNo">Annulla</button><button class="btn" id="rSi">Unisci</button></div><label for="rcf">Oppure sostituisci tutto: scrivi SOSTITUISCI</label><input id="rcf" autocomplete="off"><button class="btn r" id="rRp">Sostituisci tutto</button><div class="mini">Cancella le registrazioni presenti e le rimpiazza con quelle del file. Scarica prima un backup.</div></div></div>
+<div class="modal" id="adlg" hidden><div class="card"><div id="atx" style="font-size:15px"></div><div class="mini" style="margin:10px 0">Se l’hai già fatta, tocca “Fatto” e registra il nuovo intervento: la nuova scadenza sostituirà questa.</div><div class="row"><button class="btn o" id="aNo">Chiudi</button><button class="btn" id="aFat">Fatto: registra</button></div></div></div>
 <div class="toast" id="ts"></div>
 
 <script>
@@ -136,7 +160,7 @@ const dloc=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffs
 const fD=s=>{if(!s)return"";const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/.exec(s);return m?m[3]+"/"+m[2]+"/"+m[1]+(m[4]?" "+m[4]:""):s};
 const eur=n=>n==null?"—":n===0?"gratis":f2(n)+" €";
 const dev=lsG("b10dev")||(()=>{const d=uid();lsS("b10dev",d);return d})();
-let R=[],idb=null,CFG={cap:18.8},editId=null,delId=null,pend=null;
+let R=[],idb=null,CFG={cap:18.8},editId=null,delId=null,pend=null,pcfg=null,SCL=[],ALS=[],aIdx=0;
 try{const c=JSON.parse(lsG("b10cfg")||"null");if(c&&c.cap>0)CFG=c}catch(e){}
 
 /* ---- archivio (IndexedDB) ---- */
@@ -147,9 +171,10 @@ const act=()=>R.filter(r=>!r.eliminatoIl);
 function status(){$("#bn").className="banner";$("#bn").textContent=idb?"Archivio nel browser attivo · "+act().length+" registrazioni":"⚠️ Archivio non disponibile: i dati restano solo finché questa pagina è aperta."}
 
 /* ---- navigazione ---- */
-function go(id){$$(".scr").forEach(e=>e.hidden=e.id!==id);$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===id));scrollTo(0,0);
-if(id==="home")home();if(id==="arch")arch();if(id==="dati")dati()}
+function go(id){$$(".scr").forEach(e=>e.hidden=e.id!==id);$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===(id==="arch"||id==="dati"?"more":id)));scrollTo(0,0);
+if(id==="home")home();if(id==="arch")arch();if(id==="dati")dati();if(id==="stats")stats()}
 $$("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.go==="add")resetForms();go(b.dataset.go)});
+$$("#more .li").forEach(l=>l.onclick=()=>go(l.dataset.go));
 function seg(sel,fn){$$(sel+" button").forEach(b=>b.onclick=()=>{$$(sel+" button").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(b)})}
 
 /* ---- calcolatore WB ---- */
@@ -185,19 +210,20 @@ $("#pb").innerHTML=`<div class="row"><div>${fl("b_dt","Data e ora",'type="dateti
 <div class="row"><div>${fl("b_l","Litri",'inputmode="decimal"')}</div><div>${fl("b_p","Prezzo al litro €",'inputmode="decimal"')}</div></div>
 ${fl("b_tot","Importo totale €",'inputmode="decimal"')}<div class="mini">Inserisci due valori su tre: il terzo si calcola da solo.</div>
 <label for="b_f">Tipo di rifornimento</label><select id="b_f"><option value="1">Pieno</option><option value="0">Parziale</option></select>
+<label for="b_m">Mancano rifornimenti prima di questo?</label><select id="b_m"><option value="0">No</option><option value="1">Sì: escludi questo intervallo dal consumo</option></select>
 <label for="b_n">Note</label><textarea id="b_n" rows="2"></textarea><div class="err" id="b_e"></div><button class="btn" id="b_s">Salva rifornimento</button>`;
-$("#pm").innerHTML=`<label for="m_t">Tipo</label><select id="m_t"><option>Tagliando</option><option>Pneumatici</option><option>Assicurazione</option><option>Revisione</option><option>Riparazione</option><option>Altro</option></select>
+$("#pm").innerHTML=`<label for="m_t">Tipo</label><select id="m_t"><option>Tagliando</option><option>Bollo</option><option>Revisione</option><option>Assicurazione</option><option>Pneumatici</option><option>Riparazione</option><option>Altro</option></select>
 <div class="row"><div>${fl("m_dt","Data",'type="date"')}</div><div>${fl("m_km","Km auto",'inputmode="numeric"')}</div></div>
 ${fl("m_d","Descrizione")}
 <div class="row"><div>${fl("m_c","Costo €",'inputmode="decimal"')}</div><div>${fl("m_s","Prossima scadenza",'type="date"')}</div></div>
-<label for="m_n">Note</label><textarea id="m_n" rows="2"></textarea><div class="err" id="m_e"></div><button class="btn" id="m_b">Salva manutenzione</button>`;
+<div class="mini" id="m_h"></div><label for="m_n">Note</label><textarea id="m_n" rows="2"></textarea><div class="err" id="m_e"></div><button class="btn" id="m_b">Salva manutenzione</button>`;
 seg("#addSeg",b=>{$("#pr").hidden=b.dataset.a!=="pr";$("#pb").hidden=b.dataset.a!=="pb";$("#pm").hidden=b.dataset.a!=="pm"});
 function rKwh(){const i=pn($("#r_i").value),f=pn($("#r_f").value),c=pn($("#r_c").value);$("#r_ks").value=i!=null&&f!=null&&c>0&&f>i?f2((f-i)/100*c):""}
 function rTipo(){const l=$("#r_t").value==="lavoro";$("#r_p").disabled=$("#r_tot").disabled=l;if(l){$("#r_p").value="0";$("#r_tot").value="0"}}
 ["#r_i","#r_f","#r_c"].forEach(s=>$(s).addEventListener("input",rKwh));$("#r_t").onchange=rTipo;
 function resetForms(){editId=null;$("#addT").textContent="Nuova registrazione";$("#cancE").hidden=true;
 $("#r_t").value="lavoro";["r_km","r_i","r_f","r_km2","r_ks","r_l","r_n","b_km","b_l","b_p","b_tot","b_n"].forEach(i=>$("#"+i).value="");
-$("#r_dt").value=$("#b_dt").value=dloc();$("#r_c").value=nf(CFG.cap);$("#r_w").value="6.4";$("#b_f").value="1";rTipo();$("#r_e").textContent=$("#b_e").textContent="";["m_km","m_d","m_c","m_s","m_n"].forEach(i=>$("#"+i).value="");$("#m_dt").value=dloc().slice(0,10);$("#m_t").value="Tagliando";$("#m_e").textContent=""}
+$("#r_dt").value=$("#b_dt").value=dloc();$("#r_c").value=nf(CFG.cap);$("#r_w").value="6.4";$("#b_f").value="1";$("#b_m").value="0";rTipo();$("#r_e").textContent=$("#b_e").textContent="";["m_km","m_d","m_c","m_s","m_n"].forEach(i=>$("#"+i).value="");$("#m_dt").value=dloc().slice(0,10);$("#m_t").value="Tagliando";$("#m_e").textContent="";$("#m_s").dataset.auto="0";$("#m_h").textContent=""}
 const base=()=>({id:uid(),creatoIl:nowI(),modificatoIl:nowI(),eliminatoIl:null,idDispositivo:dev,versioneFormato:1});
 async function fin(r,msg){const ok=await save(r);status();if(!ok)toast("⚠️ Salvato solo in memoria: archivio non disponibile");else toast(msg);const was=editId;resetForms();if(was)go("arch")}
 $("#r_s").onclick=async()=>{const e=$("#r_e");e.textContent="";const t=$("#r_t").value,i=pn($("#r_i").value),f=pn($("#r_f").value),c=pn($("#r_c").value),km=pn($("#r_km").value),km2=pn($("#r_km2").value),dt=$("#r_dt").value;
@@ -217,7 +243,13 @@ const n=[l,p,t].filter(x=>x!=null).length;if(n<2)return e.textContent="Inserisci
 if([l,p,t].some(x=>x!=null&&x<=0))return e.textContent="I valori devono essere maggiori di zero.";
 if(l==null)l=Math.round(t/p*100)/100;else if(p==null)p=Math.round(t/l*1000)/1000;else if(t==null)t=Math.round(l*p*100)/100;
 const old=editId&&R.find(x=>x.id===editId);
-await fin({...(old?{...old,modificatoIl:nowI()}:base()),tipo:"benzina",data:dt,km,litri:l,prezzoLitro:p,costo:t,pieno:$("#b_f").value==="1",note:$("#b_n").value.trim()},editId?"Rifornimento modificato":"Rifornimento salvato")};
+await fin({...(old?{...old,modificatoIl:nowI()}:base()),tipo:"benzina",data:dt,km,litri:l,prezzoLitro:p,costo:t,pieno:$("#b_f").value==="1",mancato:$("#b_m").value==="1",note:$("#b_n").value.trim()},editId?"Rifornimento modificato":"Rifornimento salvato")};
+const eom=(y,m)=>{const d=new Date(y,m+1,0);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+const addM=(ds,n)=>{const q=ds.split("-").map(Number);return eom(q[0],q[1]-1+n)};
+function mHint(){const t=$("#m_t").value,dt=$("#m_dt").value,h=$("#m_h"),sf=$("#m_s");h.textContent="";const free=!sf.value||sf.dataset.auto==="1";
+if(t==="Revisione"&&dt){if(free){sf.value=addM(dt,24);sf.dataset.auto="1"}h.textContent="Revisione: prossima scadenza a 2 anni, entro l’ultimo giorno del mese (calcolata, puoi modificarla)."}
+else if(t==="Bollo"){const pb=act().filter(r=>r.tipoM==="Bollo"&&r.prossimaScadenza).sort((x,y)=>y.data.localeCompare(x.data))[0];if(pb&&free){sf.value=addM(pb.prossimaScadenza,12);sf.dataset.auto="1"}h.textContent="Bollo: inserisci l’ultimo giorno utile per pagare (verificalo con la targa su ACI o sul sito della tua Regione). Dal secondo anno propongo +12 mesi."}}
+$("#m_t").onchange=mHint;$("#m_dt").addEventListener("change",mHint);$("#m_s").addEventListener("input",()=>{$("#m_s").dataset.auto="0"});
 $("#m_b").onclick=async()=>{const e=$("#m_e");e.textContent="";const dt=$("#m_dt").value,km=pn($("#m_km").value),c=pn($("#m_c").value),sc=$("#m_s").value;
 if(!dt)return e.textContent="Inserisci la data.";
 if($("#m_km").value&&(km==null||km<0))return e.textContent="Chilometraggio non valido.";
@@ -229,7 +261,7 @@ $("#cancE").onclick=()=>{resetForms();go("arch")};
 function edit(id){const r=R.find(x=>x.id===id);if(!r)return;resetForms();editId=id;$("#addT").textContent="Modifica registrazione";$("#cancE").hidden=false;
 if(r.tipo==="ricarica"){$$("#addSeg button")[0].click();$("#r_t").value=r.tipoRicarica;$("#r_dt").value=r.data;$("#r_km").value=nf(r.km);$("#r_i").value=nf(r.percIniziale);$("#r_f").value=nf(r.percFinale);$("#r_c").value=nf(r.capacita);$("#r_w").value=String(r.potenza);$("#r_km2").value=nf(r.kwhMisurati);$("#r_p").value=nf(r.prezzoKwh);$("#r_tot").value=nf(r.costo);$("#r_l").value=r.luogo||"";$("#r_n").value=r.note||"";rKwh();rTipo2(r)}
 else if(r.tipo==="manutenzione"){$$("#addSeg button")[2].click();$("#m_t").value=r.tipoM;$("#m_dt").value=r.data.slice(0,10);$("#m_km").value=nf(r.km);$("#m_d").value=r.descrizione||"";$("#m_c").value=nf(r.costo);$("#m_s").value=r.prossimaScadenza||"";$("#m_n").value=r.note||""}
-else{$$("#addSeg button")[1].click();$("#b_dt").value=r.data;$("#b_km").value=nf(r.km);$("#b_l").value=nf(r.litri);$("#b_p").value=nf(r.prezzoLitro);$("#b_tot").value=nf(r.costo);$("#b_f").value=r.pieno?"1":"0";$("#b_n").value=r.note||""}
+else{$$("#addSeg button")[1].click();$("#b_dt").value=r.data;$("#b_km").value=nf(r.km);$("#b_l").value=nf(r.litri);$("#b_p").value=nf(r.prezzoLitro);$("#b_tot").value=nf(r.costo);$("#b_f").value=r.pieno?"1":"0";$("#b_m").value=r.mancato?"1":"0";$("#b_n").value=r.note||""}
 go("add")}
 function rTipo2(r){const l=r.tipoRicarica==="lavoro";$("#r_p").disabled=$("#r_tot").disabled=l}
 
@@ -246,16 +278,78 @@ $("#dSi").onclick=async()=>{$("#dlg").hidden=true;const r=R.find(x=>x.id===delId
 /* ---- home ---- */
 function home(){const a=act(),sp=a.reduce((s,r)=>s+(r.costo||0),0),spc=a.filter(r=>r.tipo!=="manutenzione").reduce((s,r)=>s+(r.costo||0),0),kw=a.filter(r=>r.tipo==="ricarica").reduce((s,r)=>s+(r.kwhMisurati!=null?r.kwhMisurati:r.kwhStimati),0),L=a.filter(r=>r.tipo==="benzina").reduce((s,r)=>s+r.litri,0);
 const kms=a.map(r=>r.km).filter(x=>x!=null),dk=kms.length>1?Math.max(...kms)-Math.min(...kms):0;
-const bz=a.filter(r=>r.tipo==="benzina"&&r.km!=null).sort((x,y)=>x.km-y.km),fu=bz.filter(r=>r.pieno);let cons="n.d.";
-if(fu.length>=2){const k0=fu[0].km,k1=fu[fu.length-1].km,lt=bz.filter(r=>r.km>k0&&r.km<=k1).reduce((s,r)=>s+r.litri,0);if(k1>k0)cons=f1(lt/(k1-k0)*100)+" L/100 km"}
+const iv0=fuelIv();let cons="n.d.";if(iv0.length){const sl=iv0.reduce((q,x)=>q+x.l,0),sk=iv0.reduce((q,x)=>q+x.km,0);cons=f1(sl/sk*100)+" L/100 km"}
 const K=[["Costo al km (stimato)",dk>0&&spc>0?f2(spc/dk)+" €/km":"n.d."],["Spesa totale",f2(sp)+" €"],["Energia registrata",f1(kw)+" kWh"],["Benzina acquistata",f1(L)+" L"],["Km tra prima e ultima voce",dk?dk.toLocaleString("it-IT")+" km":"n.d."],["Consumo benzina (tra pieni)",cons]];
 $("#kp").innerHTML=K.map(k=>`<div class="card kpi"><span>${k[0]}</span><b>${esc(k[1])}</b></div>`).join("");
 const l=a.sort((x,y)=>y.data.localeCompare(x.data)).slice(0,3);$("#last").innerHTML=l.length?l.map(r=>row(r,false)).join(""):'<div class="mini">Ancora nessuna registrazione.</div>';
 const b=lsG("b10bk"),old=!b||(Date.now()-new Date(b))>14*864e5;$("#rem").innerHTML=a.length&&old?'<div class="banner">Promemoria: non fai un backup da più di 14 giorni. Vai in “Dati”.</div>':"";
 const lt={};a.filter(r=>r.tipo==="manutenzione").forEach(r=>{const x=lt[r.tipoM];if(!x||r.data>x.data)lt[r.tipoM]=r});
-const sc=Object.values(lt).filter(r=>r.prossimaScadenza).sort((x,y)=>x.prossimaScadenza.localeCompare(y.prossimaScadenza)).slice(0,3),oggi=dloc().slice(0,10);
-$("#scd").innerHTML=sc.length?'<h2>Scadenze</h2><div class="card">'+sc.map(r=>{const d=Math.round((new Date(r.prossimaScadenza+"T00:00:00")-new Date(oggi+"T00:00:00"))/864e5),t=d<0?"scaduta da "+(-d)+" giorni":d===0?"scade oggi":d===1?"domani":"tra "+d+" giorni";return`<div class="li"><div>🛠 ${esc(r.tipoM)}<small>${fD(r.prossimaScadenza)}</small></div><b style="${d<=30?"color:var(--rd)":""}">${t}</b></div>`}).join("")+'</div>':"";
+const oggi=dloc().slice(0,10),L2=Object.values(lt).filter(r=>r.prossimaScadenza).map(r=>({k:r.id,n:r.tipoM,s:r.prossimaScadenza}));
+if(!lt["Revisione"]&&CFG.imm)L2.push({k:"rev-prima",n:"Revisione (prima)",s:addM(CFG.imm,48)});
+L2.sort((x,y)=>x.s.localeCompare(y.s));SCL=L2;
+const dd=q=>Math.round((new Date(q+"T00:00:00")-new Date(oggi+"T00:00:00"))/864e5);
+const AL=L2.map(r=>({k:r.k,n:r.n,s:r.s,d:dd(r.s)})).filter(r=>r.d<=30);ALS=AL;
+$("#alr").innerHTML=AL.slice(0,4).map((r,i)=>`<div class="al ${r.d<=7?"r":"y"}" data-i="${i}" role="button" tabindex="0"><span style="font-size:24px">${r.d<=7?"🚨":"⚠️"}</span><div style="flex:1">${esc(r.n)} ${r.d<0?"scaduta da "+(-r.d)+" giorni":r.d===0?"scade OGGI":r.d===1?"scade domani":"scade tra "+r.d+" giorni"}<div style="font-weight:400;font-size:13px">${fD(r.s)} · tocca per controllare</div></div><span style="font-size:22px">›</span></div>`).join("")+(AL.length>4?`<div class="mini" style="margin-bottom:10px">… e altre ${AL.length-4} scadenze</div>`:"");
+$("#scd").innerHTML=L2.length?'<h2>Scadenze</h2><div class="card">'+L2.slice(0,4).map(r=>{const d=dd(r.s),t=d<0?"scaduta da "+(-d)+" giorni":d===0?"scade oggi":d===1?"domani":"tra "+d+" giorni";return`<div class="li"><div>🛠 ${esc(r.n)}<small>${fD(r.s)}</small></div><b style="${d<=30?"color:var(--rd)":""}">${d<=7?"⚠️ ":""}${t}</b></div>`}).join("")+'<button class="btn o" id="icsB" style="min-height:44px">Promemoria nel calendario (.ics)</button></div>':"";
 wr()}
+
+function ics(){const oggi=dloc().slice(0,10),z=q=>q.replace(/-/g,""),sh=(q,k)=>{const d=new Date(q+"T00:00:00");d.setDate(d.getDate()+k);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+const st=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",o=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Diario B10//IT","CALSCALE:GREGORIAN"];let n=0;
+SCL.forEach(r=>[[-30,"tra 1 mese"],[-7,"tra 1 settimana"],[0,"oggi"]].forEach(p=>{const d=sh(r.s,p[0]);if(d<oggi)return;n++;
+o.push("BEGIN:VEVENT","UID:"+r.k+"-"+r.s+"-"+p[0]+"@diario-b10","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+z(d),"DTEND;VALUE=DATE:"+z(sh(d,1)),"SUMMARY:"+(p[0]?"⏰ ":"🚗 ")+r.n+" – scadenza "+p[1],"DESCRIPTION:Scadenza "+r.n+" il "+fD(r.s)+". Promemoria creato da Diario B10.","TRANSP:TRANSPARENT","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+r.n,"TRIGGER:PT9H","END:VALARM","END:VEVENT")}));
+if(!n){toast("Nessun promemoria futuro da creare");return}
+o.push("END:VCALENDAR");dl("diario-b10-scadenze.ics",o.join("\r\n")+"\r\n","text/calendar").then(ok=>{if(ok)toast(n+" eventi pronti: aprili con il Calendario")})}
+$("#scd").onclick=e=>{if(e.target.closest("#icsB"))ics()};
+function aOpen(i){const r=ALS[i];if(!r)return;aIdx=i;const d=r.d,t=d<0?"scaduta da "+(-d)+" giorni":d===0?"scade oggi":"tra "+d+" giorni",x=R.find(y=>y.id===r.k&&!y.eliminatoIl);
+$("#atx").innerHTML="<b>"+esc(r.n)+"</b><br>Scadenza: "+fD(r.s)+" ("+t+")<br><br>"+(x?"Ultimo intervento registrato: "+fD(x.data)+(x.km!=null?" · "+x.km.toLocaleString("it-IT")+" km":"")+(x.costo!=null?" · "+f2(x.costo)+" €":"")+(x.descrizione?"<br>"+esc(x.descrizione):""):"Nessun intervento registrato: la scadenza è calcolata dalla data di immatricolazione.");$("#adlg").hidden=false}
+$("#alr").onclick=e=>{const b=e.target.closest(".al");if(b)aOpen(+b.dataset.i)};
+$("#aNo").onclick=()=>$("#adlg").hidden=true;
+$("#aFat").onclick=()=>{const r=ALS[aIdx];$("#adlg").hidden=true;if(!r)return;resetForms();$$("#addSeg button")[2].click();$("#m_t").value=r.n==="Revisione (prima)"?"Revisione":r.n;mHint();go("add");toast("Controlla i dati e salva per confermare")};
+
+/* ---- statistiche ---- */
+const shD=(q,k)=>{const d=new Date(q+"T00:00:00");d.setDate(d.getDate()+k);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+let sp="30";
+function fuelIv(){const b=act().filter(r=>r.tipo==="benzina"&&r.km!=null).sort((x,y)=>x.km-y.km||x.data.localeCompare(y.data)),f=b.filter(r=>r.pieno),o=[];
+for(let i=1;i<f.length;i++){const a=f[i-1],c=f[i];if(c.mancato||c.km<=a.km)continue;const l=b.filter(r=>r.km>a.km&&r.km<=c.km).reduce((q,r)=>q+r.litri,0);o.push({d:c.data.slice(0,10),km:c.km-a.km,l:l,c:l/(c.km-a.km)*100})}return o}
+function buckets(a,b){const da=new Date(a+"T00:00:00"),db=new Date(b+"T00:00:00"),n=Math.round((db-da)/864e5)+1,mode=n<=14?"d":n<=100?"w":"m";
+const ymd=d=>d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+const key=q=>{const d=new Date(q.slice(0,10)+"T00:00:00");if(mode==="d")return ymd(d);if(mode==="w"){d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}return ymd(d).slice(0,7)};
+const keys=[],c=new Date(da);while(c<=db){const k=key(ymd(c));if(keys[keys.length-1]!==k)keys.push(k);c.setDate(c.getDate()+1)}
+const ms=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+return{keys,key,lab:keys.map(k=>mode==="m"?ms[+k.slice(5,7)-1]+" "+k.slice(2,4):k.slice(8,10)+"/"+k.slice(5,7))}}
+function barsSvg(lab,ser,fmt){const m=Math.max(1e-9,...ser.flatMap(x=>x.v)),n=lab.length,sw=320/n,bw=Math.max(2,Math.min(sw*.7/ser.length,22));
+let o=`<text x="2" y="10" font-size="10" style="fill:var(--mu)">max ${esc(fmt(m))}</text>`;
+for(let i=0;i<n;i++){ser.forEach((x,j)=>{const h=x.v[i]/m*100,px=i*sw+(sw-bw*ser.length)/2+j*bw;if(h>0)o+=`<rect x="${px.toFixed(1)}" y="${(120-h).toFixed(1)}" width="${(bw-1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" style="fill:${x.c}"/>`});
+if(n<=10||i%Math.ceil(n/8)===0)o+=`<text x="${(i*sw+sw/2).toFixed(1)}" y="138" text-anchor="middle" font-size="9" style="fill:var(--mu)">${esc(lab[i])}</text>`}
+return o}
+function chartCard(t,tag,ser,lab,fmt){const tot=ser.reduce((q,x)=>q+x.v.reduce((u,w)=>u+w,0),0);
+return`<div class="card"><b>${t}</b>${tag?` <span class="tg">${tag}</span>`:""}`+(tot>0?`<svg class="bars" viewBox="0 0 320 145" role="img" aria-label="${t}">${barsSvg(lab,ser,fmt)}</svg><div class="mini">${ser.map(x=>`<i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${x.c};margin:0 4px 0 6px"></i>${x.n}`).join("")}</div>`:`<div class="mini" style="margin-top:6px">Nessun dato nel periodo.</div>`)+`</div>`}
+function stats(){const oggi=dloc().slice(0,10);let a,b=oggi;
+if(sp==="7")a=shD(oggi,-6);else if(sp==="30")a=shD(oggi,-29);else if(sp==="m")a=oggi.slice(0,8)+"01";else if(sp==="y")a=oggi.slice(0,4)+"-01-01";
+else{a=$("#sa").value;b=$("#sb").value;if(!a||!b||a>b){$("#stRg").textContent="Scegli due date valide (dal … al …).";$("#stK").innerHTML="";$("#stC").innerHTML="";return}}
+$("#stRg").textContent="Periodo: "+fD(a)+" – "+fD(b);
+const all=act().sort((x,y)=>x.data.localeCompare(y.data)),inP=r=>{const d=r.data.slice(0,10);return d>=a&&d<=b},bk=buckets(a,b),n=bk.keys.length,Z=()=>new Array(n).fill(0),ix={};bk.keys.forEach((k,i)=>ix[k]=i);
+const Ab=Z(),Ae=Z(),Aks=Z(),Akm=Z(),Al=Z(),Ak=Z();let Sb=0,Se=0,Sm=0,LT=0,KS=0,KM=0,KMn=0,G=0,PW=0,PE=0;
+all.filter(inP).forEach(r=>{const i=ix[bk.key(r.data)],c=r.costo||0;
+if(r.tipo==="benzina"){Sb+=c;LT+=r.litri;Ab[i]+=c;Al[i]+=r.litri}
+else if(r.tipo==="ricarica"){Se+=c;Ae[i]+=c;KS+=r.kwhStimati;Aks[i]+=r.kwhStimati;if(r.kwhMisurati!=null){KM+=r.kwhMisurati;KMn++;Akm[i]+=r.kwhMisurati}
+G+=r.kwhMisurati!=null?r.kwhMisurati:(CFG.eff?r.kwhStimati/(CFG.eff/100):0);
+if(r.tipoRicarica!=="lavoro"&&r.costo!=null){const e=r.kwhMisurati!=null?r.kwhMisurati:r.kwhStimati;if(e>0){PW+=c;PE+=e}}}
+else Sm+=c});
+let pv=null,kmT=0;all.filter(r=>r.km!=null).forEach(r=>{if(pv==null||r.km>=pv){if(pv!=null&&inP(r)){const i=ix[bk.key(r.data)];Ak[i]+=r.km-pv;kmT+=r.km-pv}pv=r.km}});
+const iv=fuelIv().filter(x=>x.d>=a&&x.d<=b),cpk=Ak.map((k,i)=>k>0?(Ab[i]+Ae[i])/k:0);
+const K=[["Spesa benzina",f2(Sb)+" €"],["Spesa elettricità",f2(Se)+" €"],["Litri acquistati",f1(LT)+" L"],["Energia in batteria (stimata da %)",f1(KS)+" kWh"],["Energia misurata (contatore)",KMn?f1(KM)+" kWh · "+KMn+" ricariche":"nessuna"],["Km percorsi (dal contachilometri)",kmT?kmT.toLocaleString("it-IT")+" km":"n.d."],["Costo medio al km (stimato)",kmT>0&&Sb+Se>0?f2((Sb+Se)/kmT)+" €/km":"n.d."],["Consumo benzina (stimato)",iv.length?f1(iv.reduce((q,x)=>q+x.l,0)/iv.reduce((q,x)=>q+x.km,0)*100)+" L/100 km":"n.d."],["Prezzo medio energia a pagamento",PE>0?f2(PW/PE)+" €/kWh":"n.d."],["Manutenzione e bollo",f2(Sm)+" €"]];
+if(CFG.eff)K.splice(5,0,["Energia dalla rete (stimata)",f1(G)+" kWh"]);
+$("#stK").innerHTML=K.map(k=>`<div class="card kpi"><span>${esc(k[0])}</span><b style="font-size:17px">${esc(k[1])}</b></div>`).join("");
+const e2=v=>f2(v)+" €",l1=v=>f1(v);
+$("#stC").innerHTML=chartCard("Spesa","",[{c:"var(--ac2)",n:"Benzina",v:Ab},{c:"var(--ac)",n:"Elettricità",v:Ae}],bk.lab,e2)
++chartCard("Energia accumulata","stimata / misurata",[{c:"var(--ac)",n:"Stimata da %",v:Aks},{c:"var(--ac2)",n:"Misurata",v:Akm}],bk.lab,v=>f1(v)+" kWh")
++chartCard("Litri acquistati","misurato",[{c:"var(--ac2)",n:"Litri",v:Al}],bk.lab,v=>f1(v)+" L")
++chartCard("Chilometri percorsi","dal contachilometri",[{c:"var(--ac)",n:"Km",v:Ak}],bk.lab,v=>Math.round(v)+" km")
++chartCard("Costo medio al km","stimato",[{c:"var(--ac2)",n:"€/km",v:cpk}],bk.lab,v=>f2(v)+" €")
++chartCard("Andamento consumo benzina","stimato",[{c:"var(--ac)",n:"L/100 km per intervallo tra pieni",v:iv.map(x=>x.c)}],iv.map(x=>fD(x.d).slice(0,5)),v=>f1(v))}
+seg("#stSeg",b=>{sp=b.dataset.p;$("#stCus").hidden=sp!=="c";if(sp==="c"&&!$("#sa").value){const o=dloc().slice(0,10);$("#sa").value=o.slice(0,8)+"01";$("#sb").value=o}stats()});
+$("#sa").onchange=$("#sb").onchange=()=>stats();
 
 /* ---- backup ---- */
 async function dl(name,data,type){let d=null;try{d=window.claude&&await claude.use("downloads")}catch(e){}
@@ -272,17 +366,21 @@ try{o=JSON.parse(await f.text())}catch(x){return toast("File non valido: non è 
 if(!o||o.app!=="DiarioB10"||!Array.isArray(o.registrazioni))return toast("File non valido: non è un backup di Diario B10");
 if(typeof o.versioneFormato!=="number"||o.versioneFormato>1)return toast("Backup creato da una versione più recente: aggiorna l’app");
 const ok=o.registrazioni.filter(r=>r&&typeof r.id==="string"&&["ricarica","benzina","manutenzione"].includes(r.tipo)&&typeof r.data==="string"&&typeof r.modificatoIl==="string");
-pend=ok;$("#rtx").textContent="Il file contiene "+ok.length+" registrazioni valide"+(ok.length<o.registrazioni.length?" e "+(o.registrazioni.length-ok.length)+" scartate perché incomplete":"")+". Verranno unite a quelle presenti: a parità di identificativo vince la più recente. Nulla viene cancellato.";$("#rdlg").hidden=false};
+pend=ok;pcfg=o.impostazioni||null;$("#rtx").textContent="Il file contiene "+ok.length+" registrazioni valide"+(ok.length<o.registrazioni.length?" e "+(o.registrazioni.length-ok.length)+" scartate perché incomplete":"")+". Verranno unite a quelle presenti: a parità di identificativo vince la più recente. Nulla viene cancellato.";$("#rdlg").hidden=false};
 $("#rNo").onclick=()=>{pend=null;$("#rcf").value="";$("#rdlg").hidden=true};
 $("#rRp").onclick=async()=>{if($("#rcf").value.trim()!=="SOSTITUISCI"){toast("Scrivi SOSTITUISCI per confermare");return}
-$("#rdlg").hidden=true;const p=pend||[];if(idb){try{await tx("readwrite",s=>s.clear())}catch(e){toast("Errore: archivio non modificato");return}}
+$("#rdlg").hidden=true;const p=pend||[];if(pcfg){if(pcfg.imm)CFG.imm=pcfg.imm;if(pcfg.cap>0)CFG.cap=pcfg.cap;if(pcfg.eff!=null)CFG.eff=pcfg.eff;if(pcfg.tema)CFG.tema=pcfg.tema;lsS("b10cfg",JSON.stringify(CFG))}if(idb){try{await tx("readwrite",s=>s.clear())}catch(e){toast("Errore: archivio non modificato");return}}
 R=[];for(const r of p)await save(r);pend=null;$("#rcf").value="";status();dati();toast("Archivio sostituito: "+p.length+" registrazioni")};
-$("#rSi").onclick=async()=>{$("#rdlg").hidden=true;let n=0;for(const r of pend||[]){const x=R.find(y=>y.id===r.id);if(!x||r.modificatoIl>x.modificatoIl){await save(r);n++}}pend=null;status();dati();toast("Ripristino completato: "+n+" registrazioni aggiornate")};
+$("#rSi").onclick=async()=>{$("#rdlg").hidden=true;let n=0;if(pcfg&&pcfg.imm&&!CFG.imm){CFG.imm=pcfg.imm;lsS("b10cfg",JSON.stringify(CFG))}for(const r of pend||[]){const x=R.find(y=>y.id===r.id);if(!x||r.modificatoIl>x.modificatoIl){await save(r);n++}}pend=null;status();dati();toast("Ripristino completato: "+n+" registrazioni aggiornate")};
 
 /* ---- dati / persistenza ---- */
-function dati(){$("#scap").value=nf(CFG.cap);const b=lsG("b10bk");$("#bk").textContent="Ultimo backup: "+(b?fD(b.slice(0,16)):"mai")+" · promemoria dopo 14 giorni";
+function dati(){$("#scap").value=nf(CFG.cap);$("#s_imm").value=CFG.imm||"";$("#s_eff").value=nf(CFG.eff);$("#s_th").value=CFG.tema||"auto";const b=lsG("b10bk");$("#bk").textContent="Ultimo backup: "+(b?fD(b.slice(0,16)):"mai")+" · promemoria dopo 14 giorni";
 let m=null;try{m=JSON.parse(lsG("b10meta"))}catch(e){}
 $("#meta").textContent=m?"Aperture registrate: "+m.n+" · primo avvio: "+fD(m.p.slice(0,16))+" · registrazioni trovate all’ultima apertura: "+m.t:"Registro delle aperture non disponibile."}
+$("#s_eff").onchange=()=>{const t=$("#s_eff").value.trim(),v=pn(t);if(t===""){CFG.eff=null}else if(v>0&&v<=100){CFG.eff=v}else{toast("Valore non valido (da 1 a 100)");$("#s_eff").value=nf(CFG.eff);return}lsS("b10cfg",JSON.stringify(CFG));$("#eff").value=nf(CFG.eff);calc();toast("Rendimento salvato")};
+function applyTh(){const t=CFG.tema;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme")}
+$("#s_th").onchange=()=>{CFG.tema=$("#s_th").value;lsS("b10cfg",JSON.stringify(CFG));applyTh()};
+$("#s_imm").onchange=()=>{CFG.imm=$("#s_imm").value||null;lsS("b10cfg",JSON.stringify(CFG));toast("Data salvata");home()};
 $("#scap").onchange=()=>{const c=pn($("#scap").value);if(c>0){CFG.cap=c;lsS("b10cfg",JSON.stringify(CFG));$("#cap").value=nf(c);toast("Capacità salvata")}else{toast("Valore non valido");$("#scap").value=nf(CFG.cap)}};
 $("#tS").onclick=async()=>{const o=[];
 try{localStorage.setItem("b10t","1");o.push("localStorage: "+(localStorage.getItem("b10t")==="1"?"scrittura e lettura riuscite":"lettura fallita"));localStorage.removeItem("b10t")}catch(e){o.push("localStorage: non disponibile")}
@@ -329,7 +427,7 @@ setInterval(()=>{if(!document.hidden&&(wl!=="p"||pos))wf(wl,false)},18e5);setInt
 /* ---- avvio ---- */
 (async()=>{idb=await openDB();if(idb){try{R=await tx("readonly",s=>s.getAll())||[]}catch(e){R=[]}}
 let m=null;try{m=JSON.parse(lsG("b10meta"))}catch(e){}m=m||{n:0,p:nowI(),t:0};m.t=act().length;m.n++;lsS("b10meta",JSON.stringify(m));
-$("#cap").value=nf(CFG.cap);$("#cap").dispatchEvent(new Event("input"));resetForms();status();go("home");wf("o",false)})();
+applyTh();$("#eff").value=nf(CFG.eff);$("#cap").value=nf(CFG.cap);$("#cap").dispatchEvent(new Event("input"));resetForms();status();go("home");wf("o",false)})();
 if(location.protocol.indexOf("http")===0&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})})}
 </script>
 </body>
