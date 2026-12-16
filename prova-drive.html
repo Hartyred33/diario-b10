@@ -23,6 +23,7 @@ button:disabled{opacity:.5;cursor:default}
 <h1>Prova Google Drive</h1>
 <div class="m">Pagina di prova, separata da Diario B10. Salva un piccolo file di prova nella cartella nascosta dell’app nel tuo Drive. Non vede né legge nessun altro tuo file.</div>
 <div class="c">
+<button id="b0" class="o">0. Controlla il servizio Google</button>
 <button id="b1">1. Accedi con Google</button>
 <button id="b2" class="o" disabled>2. Scrivi il file di prova</button>
 <button id="b3" class="o" disabled>3. Leggi il file di prova</button>
@@ -45,8 +46,20 @@ return""}
 async function api(url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+tok},opt.headers||{});
 const r=await fetch(url,opt);if(!r.ok){let t="";try{t=await r.text()}catch(e){}throw new Error("Errore "+r.status+" "+t.slice(0,200))}return r}
 async function trova(){const r=await api("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name='"+FILE+"'")+"&fields="+encodeURIComponent("files(id,name,modifiedTime,size)"));const j=await r.json();return j.files&&j.files[0]||null}
+
+function info(){log("Pagina: "+location.origin+location.pathname+" | Browser: "+navigator.userAgent.slice(0,100)+" | Service worker che controlla la pagina: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sì":"no"))}
+async function rete(){
+try{await fetch("https://accounts.google.com/gsi/client",{mode:"no-cors"});log("Prova di rete verso accounts.google.com: RAGGIUNGIBILE. Lo script viene quindi bloccato solo quando è incorporato nella pagina: probabile estensione del browser o blocco dei contenuti.")}
+catch(e){log("Prova di rete verso accounts.google.com: BLOCCATA ("+(e&&e.message)+"). Probabile filtro di rete o DNS.")}
+try{const r=await fetch("https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",{method:"HEAD"});log("Prova verso le API di Google: "+(r.ok?"raggiungibili":"risposta "+r.status))}catch(e){log("Prova verso le API di Google: BLOCCATE")}}
+function loadGsi(){return new Promise(res=>{const t=document.createElement("script");t.src="https://accounts.google.com/gsi/client";t.async=true;
+t.onload=()=>{log("Script Google scaricato. Servizio pronto: "+(window.google&&google.accounts?"sì":"no"));res(true)};
+t.onerror=async()=>{log("Il browser non è riuscito a caricare lo script di Google come parte della pagina.");await rete();res(false)};
+document.head.appendChild(t)})}
+$("#b0").onclick=async()=>{info();await loadGsi()};
+info();loadGsi();
 $("#b1").onclick=()=>{
-if(!window.google||!google.accounts){log("Il servizio di accesso Google non è ancora caricato. Controlla la connessione e riprova tra qualche secondo.");return}
+if(!window.google||!google.accounts){log("Il servizio di accesso Google non è caricato. Premi il pulsante 0 per la diagnosi.");return}
 if(!tc){tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{
 if(r.error){log("Accesso non riuscito: "+r.error+hint(r.error));return}
 tok=r.access_token;on(true);log("Accesso riuscito. Permesso ottenuto: "+(r.scope||SCOPE)+". Ora puoi premere il pulsante 2.")},
@@ -66,6 +79,5 @@ log("File letto ("+(ex.size||"?")+" byte, modificato "+ex.modifiedTime+"):\n"+t)
 $("#b4").onclick=async()=>{try{const ex=await trova();if(!ex){log("Nessun file di prova da eliminare.");return}
 await api("https://www.googleapis.com/drive/v3/files/"+ex.id,{method:"DELETE"});log("File di prova eliminato.")}catch(e){log("Eliminazione non riuscita: "+e.message)}};
 </script>
-<script src="https://accounts.google.com/gsi/client" async defer onload="log('Servizio di accesso Google caricato. Puoi premere il pulsante 1.')" onerror="log('IMPOSSIBILE scaricare il servizio di accesso Google. Cause possibili: blocco della rete aziendale, estensione anti-pubblicità o connessione assente.')"></script>
 </body>
 </html>
