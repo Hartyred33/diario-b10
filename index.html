@@ -66,7 +66,7 @@ a{color:var(--ac)}
 <section class="scr" id="home">
 <div id="alr"></div>
 <h1>Diario B10</h1>
-<div id="rem"></div>
+<div id="rem"></div><div id="syh"></div>
 <div class="grid" id="kp"></div><div id="scd"></div>
 <div class="card" id="wx">
 <div class="li" style="border:0;padding:0"><b>Meteo</b><button class="ic" id="wRf" aria-label="Aggiorna il meteo">↻</button></div>
@@ -126,6 +126,7 @@ a{color:var(--ac)}
 <div class="card"><label for="scap">Capacità batteria (kWh)</label><input id="scap" inputmode="decimal"><div class="mini">Usata come valore iniziale nel calcolatore e nelle ricariche.</div></div>
 <div class="card"><label for="s_imm">Data di prima immatricolazione</label><input id="s_imm" type="date"><div class="mini">Serve a calcolare la prima revisione: 4 anni dall’immatricolazione, entro l’ultimo giorno del mese. Poi ogni 2 anni.</div></div>
 <div class="card"><label for="s_eff">Rendimento di ricarica % (facoltativo)</label><input id="s_eff" inputmode="decimal" placeholder="Vuoto: non stimato"><div class="mini">Serve a stimare l’energia prelevata dalla rete. Non propongo un valore: inseriscilo solo se lo conosci.</div><label for="s_th">Tema</label><select id="s_th"><option value="auto">Automatico</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></div>
+<div class="card"><b>Sincronizzazione (Google Drive)</b><div class="mini" style="margin:6px 0">Copia dei dati nella cartella nascosta dell’app, nel tuo Drive personale. Si aggiorna a ogni salvataggio e con il pulsante ⟳ in Home. L’app funziona anche offline: i dati restano sempre salvati sul dispositivo.</div><div class="mini" id="sy" style="color:var(--tx)"></div><button class="btn" id="sy1">Collega Google Drive</button><button class="btn o" id="sy0" hidden>Disattiva sincronizzazione</button></div>
 <div class="card"><b>Backup</b><div class="mini" id="bk"></div>
 <button class="btn" id="bJ">Scarica backup completo (JSON)</button><button class="btn o" id="bC">Esporta per Excel (CSV)</button>
 <label for="fi">Ripristina da un file JSON</label><input type="file" id="fi" accept=".json,application/json"></div>
@@ -194,7 +195,7 @@ function updTo(){$("#toR").disabled=false;$("#toR").textContent="Salva come rica
 $("#toR").onclick=async()=>{const i=pn($("#i0").value),f=pn($("#i1").value),c=pn($("#cap").value),w=+$("#pw").value;if(i==null||f==null||!(c>0)||!(f>i))return;
 const ks=Math.round((f-i)/100*c*100)/100;$("#toR").disabled=true;
 const ok=await save({...base(),tipo:"ricarica",tipoRicarica:"lavoro",data:dloc(),km:null,percIniziale:i,percFinale:f,capacita:c,potenza:w,kwhStimati:ks,kwhMisurati:null,prezzoKwh:0,costo:0,luogo:"",note:"Da calcolatore WB"});
-status();if(ok){$("#toR").textContent="Salvata ✓";toast("Ricarica al lavoro salvata in Archivio")}else{$("#toR").disabled=false;toast("⚠️ Salvata solo in memoria: archivio non disponibile")}};
+status();const sp=(ok&&syncOn())?sync(true):null;if(ok){$("#toR").textContent="Salvata ✓";toast("Ricarica al lavoro salvata in Archivio");if(sp)sp.then(v=>{if(v===true)toast("Salvata · sincronizzata");else if(v===false)toast("Salvata · sincronizzazione non riuscita")})}else{$("#toR").disabled=false;toast("⚠️ Salvata solo in memoria: archivio non disponibile")}};
 
 /* ---- moduli ---- */
 const fl=(id,l,a)=>`<label for="${id}">${l}</label><input id="${id}" ${a||""}>`;
@@ -225,7 +226,7 @@ function resetForms(){editId=null;$("#addT").textContent="Nuova registrazione";$
 $("#r_t").value="lavoro";["r_km","r_i","r_f","r_km2","r_ks","r_l","r_n","b_km","b_l","b_p","b_tot","b_n"].forEach(i=>$("#"+i).value="");
 $("#r_dt").value=$("#b_dt").value=dloc();$("#r_c").value=nf(CFG.cap);$("#r_w").value="6.4";$("#b_f").value="1";$("#b_m").value="0";rTipo();$("#r_e").textContent=$("#b_e").textContent="";["m_km","m_d","m_c","m_s","m_n"].forEach(i=>$("#"+i).value="");$("#m_dt").value=dloc().slice(0,10);$("#m_t").value="Tagliando";$("#m_e").textContent="";$("#m_s").dataset.auto="0";$("#m_h").textContent=""}
 const base=()=>({id:uid(),creatoIl:nowI(),modificatoIl:nowI(),eliminatoIl:null,idDispositivo:dev,versioneFormato:1});
-async function fin(r,msg){const ok=await save(r);status();if(!ok)toast("⚠️ Salvato solo in memoria: archivio non disponibile");else toast(msg);const was=editId;resetForms();if(was)go("arch")}
+async function fin(r,msg){const ok=await save(r);status();const sp=(ok&&syncOn())?sync(true):null;if(!ok)toast("⚠️ Salvato solo in memoria: archivio non disponibile");else toast(msg);if(sp)sp.then(v=>{if(v===true)toast(msg+" · sincronizzato");else if(v===false)toast(msg+" · sincronizzazione non riuscita")});const was=editId;resetForms();if(was)go("arch")}
 $("#r_s").onclick=async()=>{const e=$("#r_e");e.textContent="";const t=$("#r_t").value,i=pn($("#r_i").value),f=pn($("#r_f").value),c=pn($("#r_c").value),km=pn($("#r_km").value),km2=pn($("#r_km2").value),dt=$("#r_dt").value;
 if(!dt)return e.textContent="Inserisci data e ora.";
 if(i==null||f==null||i<0||i>100||f<0||f>100)return e.textContent="Le percentuali devono essere numeri tra 0 e 100.";
@@ -273,7 +274,7 @@ function arch(){const q=$("#q").value.trim();let a=act().filter(r=>fc==="all"||r
 $("#aList").innerHTML=a.length?a.map(r=>row(r,true)).join(""):'<div class="mini">Nessuna registrazione. Usa il pulsante + per aggiungerne una.</div>'}
 $("#aList").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.e)edit(b.dataset.e);if(b.dataset.d){delId=b.dataset.d;$("#dlg").hidden=false}};
 $("#dNo").onclick=()=>$("#dlg").hidden=true;
-$("#dSi").onclick=async()=>{$("#dlg").hidden=true;const r=R.find(x=>x.id===delId);if(!r)return;r.eliminatoIl=nowI();r.modificatoIl=nowI();await save(r);status();arch();toast("Registrazione eliminata")};
+$("#dSi").onclick=async()=>{$("#dlg").hidden=true;const r=R.find(x=>x.id===delId);if(!r)return;r.eliminatoIl=nowI();r.modificatoIl=nowI();await save(r);status();arch();toast("Registrazione eliminata");if(syncOn())sync(true)};
 
 /* ---- home ---- */
 function home(){const a=act(),sp=a.reduce((s,r)=>s+(r.costo||0),0),spc=a.filter(r=>r.tipo!=="manutenzione").reduce((s,r)=>s+(r.costo||0),0),kw=a.filter(r=>r.tipo==="ricarica").reduce((s,r)=>s+(r.kwhMisurati!=null?r.kwhMisurati:r.kwhStimati),0),L=a.filter(r=>r.tipo==="benzina").reduce((s,r)=>s+r.litri,0);
@@ -286,7 +287,7 @@ const b=lsG("b10bk"),old=!b||(Date.now()-new Date(b))>14*864e5;$("#rem").innerHT
 const lt={};a.filter(r=>r.tipo==="manutenzione").forEach(r=>{const x=lt[r.tipoM];if(!x||r.data>x.data)lt[r.tipoM]=r});
 const oggi=dloc().slice(0,10),L2=Object.values(lt).filter(r=>r.prossimaScadenza).map(r=>({k:r.id,n:r.tipoM,s:r.prossimaScadenza}));
 if(!lt["Revisione"]&&CFG.imm)L2.push({k:"rev-prima",n:"Revisione (prima)",s:addM(CFG.imm,48)});
-L2.sort((x,y)=>x.s.localeCompare(y.s));SCL=L2;
+syH();L2.sort((x,y)=>x.s.localeCompare(y.s));SCL=L2;
 const dd=q=>Math.round((new Date(q+"T00:00:00")-new Date(oggi+"T00:00:00"))/864e5);
 const AL=L2.map(r=>({k:r.k,n:r.n,s:r.s,d:dd(r.s)})).filter(r=>r.d<=30);ALS=AL;
 $("#alr").innerHTML=AL.slice(0,4).map((r,i)=>`<div class="al ${r.d<=7?"r":"y"}" data-i="${i}" role="button" tabindex="0"><span style="font-size:24px">${r.d<=7?"🚨":"⚠️"}</span><div style="flex:1">${esc(r.n)} ${r.d<0?"scaduta da "+(-r.d)+" giorni":r.d===0?"scade OGGI":r.d===1?"scade domani":"scade tra "+r.d+" giorni"}<div style="font-weight:400;font-size:13px">${fD(r.s)} · tocca per controllare</div></div><span style="font-size:22px">›</span></div>`).join("")+(AL.length>4?`<div class="mini" style="margin-bottom:10px">… e altre ${AL.length-4} scadenze</div>`:"");
@@ -351,6 +352,39 @@ $("#stC").innerHTML=chartCard("Spesa","",[{c:"var(--ac2)",n:"Benzina",v:Ab},{c:"
 seg("#stSeg",b=>{sp=b.dataset.p;$("#stCus").hidden=sp!=="c";if(sp==="c"&&!$("#sa").value){const o=dloc().slice(0,10);$("#sa").value=o.slice(0,8)+"01";$("#sb").value=o}stats()});
 $("#sa").onchange=$("#sb").onchange=()=>stats();
 
+/* ---- sincronizzazione Google Drive ---- */
+const GCID="484090985143-11ep2slr79iosq564l09sernpa929m8m.apps.googleusercontent.com",GSC="https://www.googleapis.com/auth/drive.appdata",GFILE="diario-b10-dati.json";
+let gTok=null,gExp=0,gTC=null,gBusy=false,gLP=null,SYTXT="";
+const syncOn=()=>lsG("b10gd")==="1";
+function setSync(t){SYTXT=t;const a=$("#sy"),b=$("#syt");if(a)a.textContent=t;if(b)b.textContent="☁️ "+t}
+function syUI(){const on=syncOn(),l=lsG("b10gdt");$("#sy").textContent=SYTXT||(on?(l?"Ultima sincronizzazione: "+fD(l.slice(0,16)):"Attiva, non ancora sincronizzata."):"Non attiva.");$("#sy1").textContent=on?"Sincronizza ora":"Collega Google Drive";$("#sy0").hidden=!on}
+function syH(){$("#syh").innerHTML=syncOn()?`<div class="li" style="border:0;padding:0 0 8px"><span class="mini" id="syt">☁️ ${esc(SYTXT||(lsG("b10gdt")?"Ultima sincronizzazione: "+fD(lsG("b10gdt").slice(0,16)):"Sincronizzazione attiva"))}</span><button class="ic" id="syB" aria-label="Sincronizza ora">⟳</button></div>`:""}
+function loadG(){if(window.google&&google.accounts)return Promise.resolve(true);if(gLP)return gLP;
+gLP=new Promise(res=>{const t=document.createElement("script");t.src="https://accounts.google.com/gsi/client";t.async=true;t.onload=()=>{if(!(window.google&&google.accounts))gLP=null;res(!!(window.google&&google.accounts))};t.onerror=()=>{gLP=null;res(false)};document.head.appendChild(t)});return gLP}
+async function gToken(inter){if(gTok&&Date.now()<gExp-60000)return gTok;if(!inter)return null;if(!await loadG())return null;
+return new Promise(res=>{const tm=setTimeout(()=>res(null),120000);
+if(!gTC)gTC=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSC,callback:()=>{},error_callback:()=>{}});
+gTC.callback=r=>{clearTimeout(tm);if(r&&r.access_token){gTok=r.access_token;gExp=Date.now()+(r.expires_in||3600)*1000;res(gTok)}else res(null)};
+gTC.error_callback=()=>{clearTimeout(tm);res(null)};gTC.requestAccessToken({prompt:""})})}
+async function gApi(tk,url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+tk},opt.headers||{});const r=await fetch(url,opt);if(r.status===401)gTok=null;if(!r.ok)throw new Error("Drive "+r.status);return r}
+async function gFind(tk){const r=await gApi(tk,"https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name='"+GFILE+"'")+"&fields="+encodeURIComponent("files(id,modifiedTime)"));const j=await r.json();return j.files&&j.files[0]||null}
+const okRec=r=>r&&typeof r.id==="string"&&["ricarica","benzina","manutenzione"].includes(r.tipo)&&typeof r.data==="string"&&typeof r.modificatoIl==="string";
+async function sync(inter){if(gBusy)return null;gBusy=true;setSync("Sincronizzazione in corso…");
+try{const tk=await gToken(inter);if(!tk){setSync("Accesso Google non attivo: tocca ⟳ per sincronizzare.");return false}
+const f=await gFind(tk);let ch=0,rc=null;
+if(f){const j=await(await gApi(tk,"https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media")).json();
+if(j&&j.app==="DiarioB10"&&Array.isArray(j.registrazioni)&&(j.versioneFormato||1)<=1){for(const r of j.registrazioni){if(!okRec(r))continue;const x=R.find(y=>y.id===r.id);if(!x||r.modificatoIl>x.modificatoIl){await save(r);ch++}}rc=j.impostazioni||null}}
+if(rc&&rc.mod&&(!CFG.mod||rc.mod>CFG.mod)){if(rc.cap>0)CFG.cap=rc.cap;CFG.imm=rc.imm||null;CFG.eff=rc.eff==null?null:rc.eff;CFG.mod=rc.mod;lsS("b10cfg",JSON.stringify(CFG))}
+const body=JSON.stringify({app:"DiarioB10",versioneFormato:1,esportatoIl:nowI(),impostazioni:{cap:CFG.cap,imm:CFG.imm||null,eff:CFG.eff==null?null:CFG.eff,mod:CFG.mod||null},registrazioni:R});
+if(f)await gApi(tk,"https://www.googleapis.com/upload/drive/v3/files/"+f.id+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/json"},body});
+else{const b="b10"+Math.random().toString(36).slice(2),meta={name:GFILE,parents:["appDataFolder"]};await gApi(tk,"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body:"--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: application/json\r\n\r\n"+body+"\r\n--"+b+"--"})}
+lsS("b10gdt",nowI());const D=new Date();setSync("Sincronizzato il "+D.toLocaleDateString("it-IT")+" "+D.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+(ch?" · "+ch+" aggiornamenti ricevuti":""));
+status();if(ch){const v=document.querySelector(".scr:not([hidden])");if(v){if(v.id==="home")home();if(v.id==="arch")arch();if(v.id==="stats")stats();if(v.id==="dati")dati()}}
+return true}catch(e){setSync("Sincronizzazione non riuscita ("+(e&&e.message||"errore")+"). I dati sono al sicuro sul dispositivo.");return false}finally{gBusy=false}}
+$("#sy1").onclick=async()=>{lsS("b10gd","1");syUI();syH();const r=await sync(true);if(r)toast("Sincronizzato");syUI()};
+$("#sy0").onclick=()=>{lsS("b10gd","0");gTok=null;SYTXT="";syUI();syH();toast("Sincronizzazione disattivata")};
+$("#syh").onclick=async e=>{if(e.target.closest("#syB")){const r=await sync(true);if(r)toast("Sincronizzato")}};
+
 /* ---- backup ---- */
 async function dl(name,data,type){let d=null;try{d=window.claude&&await claude.use("downloads")}catch(e){}
 if(d){try{await d.save({filename:name,data});return true}catch(e){if(e&&e.code==="declined"){toast("Salvataggio annullato");return false}}}
@@ -374,14 +408,14 @@ R=[];for(const r of p)await save(r);pend=null;$("#rcf").value="";status();dati()
 $("#rSi").onclick=async()=>{$("#rdlg").hidden=true;let n=0;if(pcfg&&pcfg.imm&&!CFG.imm){CFG.imm=pcfg.imm;lsS("b10cfg",JSON.stringify(CFG))}for(const r of pend||[]){const x=R.find(y=>y.id===r.id);if(!x||r.modificatoIl>x.modificatoIl){await save(r);n++}}pend=null;status();dati();toast("Ripristino completato: "+n+" registrazioni aggiornate")};
 
 /* ---- dati / persistenza ---- */
-function dati(){$("#scap").value=nf(CFG.cap);$("#s_imm").value=CFG.imm||"";$("#s_eff").value=nf(CFG.eff);$("#s_th").value=CFG.tema||"auto";const b=lsG("b10bk");$("#bk").textContent="Ultimo backup: "+(b?fD(b.slice(0,16)):"mai")+" · promemoria dopo 14 giorni";
+function dati(){$("#scap").value=nf(CFG.cap);$("#s_imm").value=CFG.imm||"";$("#s_eff").value=nf(CFG.eff);$("#s_th").value=CFG.tema||"auto";syUI();loadG();const b=lsG("b10bk");$("#bk").textContent="Ultimo backup: "+(b?fD(b.slice(0,16)):"mai")+" · promemoria dopo 14 giorni";
 let m=null;try{m=JSON.parse(lsG("b10meta"))}catch(e){}
 $("#meta").textContent=m?"Aperture registrate: "+m.n+" · primo avvio: "+fD(m.p.slice(0,16))+" · registrazioni trovate all’ultima apertura: "+m.t:"Registro delle aperture non disponibile."}
-$("#s_eff").onchange=()=>{const t=$("#s_eff").value.trim(),v=pn(t);if(t===""){CFG.eff=null}else if(v>0&&v<=100){CFG.eff=v}else{toast("Valore non valido (da 1 a 100)");$("#s_eff").value=nf(CFG.eff);return}lsS("b10cfg",JSON.stringify(CFG));$("#eff").value=nf(CFG.eff);calc();toast("Rendimento salvato")};
+$("#s_eff").onchange=()=>{const t=$("#s_eff").value.trim(),v=pn(t);if(t===""){CFG.eff=null}else if(v>0&&v<=100){CFG.eff=v}else{toast("Valore non valido (da 1 a 100)");$("#s_eff").value=nf(CFG.eff);return}CFG.mod=nowI();lsS("b10cfg",JSON.stringify(CFG));$("#eff").value=nf(CFG.eff);calc();toast("Rendimento salvato")};
 function applyTh(){const t=CFG.tema;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme")}
 $("#s_th").onchange=()=>{CFG.tema=$("#s_th").value;lsS("b10cfg",JSON.stringify(CFG));applyTh()};
-$("#s_imm").onchange=()=>{CFG.imm=$("#s_imm").value||null;lsS("b10cfg",JSON.stringify(CFG));toast("Data salvata");home()};
-$("#scap").onchange=()=>{const c=pn($("#scap").value);if(c>0){CFG.cap=c;lsS("b10cfg",JSON.stringify(CFG));$("#cap").value=nf(c);toast("Capacità salvata")}else{toast("Valore non valido");$("#scap").value=nf(CFG.cap)}};
+$("#s_imm").onchange=()=>{CFG.imm=$("#s_imm").value||null;CFG.mod=nowI();lsS("b10cfg",JSON.stringify(CFG));toast("Data salvata");home()};
+$("#scap").onchange=()=>{const c=pn($("#scap").value);if(c>0){CFG.cap=c;CFG.mod=nowI();lsS("b10cfg",JSON.stringify(CFG));$("#cap").value=nf(c);toast("Capacità salvata")}else{toast("Valore non valido");$("#scap").value=nf(CFG.cap)}};
 $("#tS").onclick=async()=>{const o=[];
 try{localStorage.setItem("b10t","1");o.push("localStorage: "+(localStorage.getItem("b10t")==="1"?"scrittura e lettura riuscite":"lettura fallita"));localStorage.removeItem("b10t")}catch(e){o.push("localStorage: non disponibile")}
 if(idb){try{await tx("readwrite",s=>s.put({id:"__t",tipo:"t"}));const g=await tx("readonly",s=>s.get("__t"));await tx("readwrite",s=>s.delete("__t"));o.push("IndexedDB: "+(g&&g.id==="__t"?"scrittura e lettura riuscite":"lettura fallita"))}catch(e){o.push("IndexedDB: errore")}}else o.push("IndexedDB: non disponibile");
@@ -427,7 +461,7 @@ setInterval(()=>{if(!document.hidden&&(wl!=="p"||pos))wf(wl,false)},18e5);setInt
 /* ---- avvio ---- */
 (async()=>{idb=await openDB();if(idb){try{R=await tx("readonly",s=>s.getAll())||[]}catch(e){R=[]}}
 let m=null;try{m=JSON.parse(lsG("b10meta"))}catch(e){}m=m||{n:0,p:nowI(),t:0};m.t=act().length;m.n++;lsS("b10meta",JSON.stringify(m));
-applyTh();$("#eff").value=nf(CFG.eff);$("#cap").value=nf(CFG.cap);$("#cap").dispatchEvent(new Event("input"));resetForms();status();go("home");wf("o",false)})();
+applyTh();if(syncOn())loadG();$("#eff").value=nf(CFG.eff);$("#cap").value=nf(CFG.cap);$("#cap").dispatchEvent(new Event("input"));resetForms();status();go("home");wf("o",false)})();
 if(location.protocol.indexOf("http")===0&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})})}
 </script>
 </body>
